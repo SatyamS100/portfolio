@@ -1,0 +1,273 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectFigure from '../../components/ProjectFigure.astro';
+import { profile } from '../../data/profile';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+---
+
+<BaseLayout
+  title={`${d.title} — ${profile.shortName}`}
+  description={d.summary}
+  activeNav="projects"
+>
+  <article class="project-page">
+    <div class="container">
+      <a href="/#explore" class="back-link mono">← Back to explore</a>
+
+      <header class="proj-header">
+        <div class="proj-tags mono">
+          <span class="tag tag--secondary">{d.domain}</span>
+          <span class="tag tag--accent">{d.bboxLabel} · {d.bboxScore}</span>
+          <span class="proj-time">{d.timeframe}</span>
+        </div>
+
+        <h1 class="proj-title serif">{d.title}</h1>
+        <p class="proj-subtitle">{d.subtitle}</p>
+
+        <div class="proj-links">
+          {d.repoUrl && (
+            <a href={d.repoUrl} class="btn btn--primary" target="_blank" rel="noopener">
+              View GitHub ↗
+            </a>
+          )}
+          {d.demoUrl && (
+            <a href={d.demoUrl} class="btn" target="_blank" rel="noopener">
+              Live Demo ↗
+            </a>
+          )}
+          <a href={profile.resumeUrl} class="btn" target="_blank" rel="noopener">
+            Resume PDF ↗
+          </a>
+        </div>
+      </header>
+
+      <div class="proj-top-grid">
+        <div class="plate proj-fig-plate">
+          <div class="fig-head mono">
+            <span>fig. schematic_plate</span>
+            <span>{d.org}</span>
+          </div>
+          <ProjectFigure figure={d.figure} />
+        </div>
+
+        <aside class="plate spec-card">
+          <div class="fig-head mono">
+            <span>MODEL CARD</span>
+            <span>{d.role}</span>
+          </div>
+          <dl class="spec-dl">
+            <div>
+              <dt class="mono">primary metric</dt>
+              <dd class="spec-big serif">
+                {d.metricPrimary}
+                <span class="mono spec-sub">{d.metricLabel}</span>
+              </dd>
+            </div>
+            {d.secondaryMetric && (
+              <div>
+                <dt class="mono">secondary</dt>
+                <dd class="mono">{d.secondaryMetric}</dd>
+              </div>
+            )}
+            <div>
+              <dt class="mono">architecture</dt>
+              <dd>{d.architecture}</dd>
+            </div>
+            <div>
+              <dt class="mono">dataset / inputs</dt>
+              <dd>{d.dataset}</dd>
+            </div>
+            <div>
+              <dt class="mono">stack</dt>
+              <dd class="spec-tags">
+                {d.stack.map((s) => (
+                  <span class="tag">{s}</span>
+                ))}
+              </dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+
+      <div class="proj-body-wrap">
+        <section class="highlights plate">
+          <div class="fig-head mono">
+            <span>KEY RESULTS</span>
+            <span>resume highlights</span>
+          </div>
+          <ul>
+            {d.highlights.map((h) => (
+              <li>{h}</li>
+            ))}
+          </ul>
+        </section>
+
+        <div class="prose proj-prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-page {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem) 4rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .proj-header {
+    max-width: 780px;
+    margin-bottom: 2rem;
+  }
+
+  .proj-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    font-size: 0.72rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .proj-time {
+    color: var(--ink-faint);
+  }
+
+  .proj-title {
+    margin: 0;
+    font-size: clamp(2rem, 4.6vw, 3.1rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .proj-subtitle {
+    margin: 0.85rem 0 1.35rem;
+    font-size: 1.05rem;
+    color: var(--ink-muted);
+    max-width: 62ch;
+  }
+
+  .proj-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .proj-top-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    margin-bottom: 2.25rem;
+  }
+
+  @media (min-width: 860px) {
+    .proj-top-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      align-items: stretch;
+    }
+  }
+
+  .fig-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.69rem;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg-elev);
+  }
+
+  .proj-fig-plate {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .spec-dl {
+    margin: 0;
+    padding: 1rem 1.05rem;
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .spec-dl dt {
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-faint);
+    margin-bottom: 0.2rem;
+  }
+
+  .spec-dl dd {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+
+  .spec-big {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 1.9rem;
+    font-weight: 500;
+    color: var(--accent) !important;
+    line-height: 1.1;
+  }
+
+  .spec-sub {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .spec-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+  }
+
+  .proj-body-wrap {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  .highlights ul {
+    margin: 0;
+    padding: 1rem 1.25rem 1rem 2rem;
+    display: grid;
+    gap: 0.45rem;
+    color: var(--ink-muted);
+    font-size: 0.94rem;
+  }
+
+  .proj-prose {
+    padding-top: 0.25rem;
+  }
+</style>

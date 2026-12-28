@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Page Not Found">
+  <section class="not-found">
+    <div class="container">
+      <div class="plate nf-plate">
+        <span class="eyebrow">
+          <span class="eyebrow-index">ERR 404</span> Out of distribution
+        </span>
+        <h1 class="serif">This page didn&rsquo;t <em>generalize.</em></h1>
+        <p>The link you followed doesn&rsquo;t exist in this notebook yet.</p>
+        <a href="/" class="btn btn--primary">Return home →</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: 5rem;
+  }
+
+  .nf-plate {
+    max-width: 540px;
+    padding: 2.25rem;
+  }
+
+  h1 {
+    margin: 0.5rem 0 0.75rem;
+    font-size: 2.2rem;
+    font-weight: 500;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  p {
+    margin: 0 0 1.4rem;
+    color: var(--ink-muted);
+  }
+</style>

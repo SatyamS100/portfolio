@@ -1,0 +1,462 @@
+---
+/**
+ * Custom lightweight animated character greeting Satyam's visitors.
+ * Pure inline SVG + CSS keyframes (zero Lottie/WebGL bloat).
+ */
+---
+
+<div class="greeter" data-greeter>
+  <!-- Speech bubble -->
+  <div class="speech-bubble" role="status" aria-live="polite">
+    <span class="speech-tag mono">live · intro</span>
+    <p class="speech-text" data-speech-text>
+      Hi, I&rsquo;m <strong>Satyam</strong> &mdash; welcome to my portfolio.
+    </p>
+    <span class="speech-sub mono" data-speech-sub>scroll down &amp; click a branch to unfurl ↓</span>
+    <span class="bubble-tail" aria-hidden="true"></span>
+  </div>
+
+  <!-- Minimalist animated character -->
+  <div class="char-stage" title="Click Satyam to wave again" data-char-wave tabindex="0" role="button" aria-label="Replay wave greeting">
+    <svg viewBox="0 0 260 280" class="char-svg" aria-hidden="true">
+      <!-- Subtle soft floor shadow -->
+      <ellipse cx="132" cy="258" rx="68" ry="11" class="c-shadow" />
+
+      <!-- Floating accent rings / geometry behind him (kinetic depth) -->
+      <g class="c-orbit">
+        <circle cx="132" cy="128" r="96" class="c-ring" />
+        <circle cx="222" cy="96" r="5" class="c-orb c-orb--accent" />
+        <circle cx="44" cy="162" r="4" class="c-orb c-orb--sec" />
+        <rect x="206" y="176" width="8" height="8" rx="2" class="c-orb c-orb--warn" transform="rotate(18 210 180)" />
+      </g>
+
+      <!-- Character body group (gentle idle float/breathing) -->
+      <g class="c-body">
+        <!-- Legs -->
+        <rect x="104" y="206" width="20" height="44" rx="9" class="c-pants" />
+        <rect x="138" y="206" width="20" height="44" rx="9" class="c-pants" />
+        <!-- Sneakers -->
+        <path d="M 96 246 Q 96 238, 108 238 L 122 238 Q 126 238, 126 246 L 126 252 L 96 252 Z" class="c-shoe" />
+        <path d="M 136 246 Q 136 238, 148 238 L 164 238 Q 170 238, 170 246 L 170 252 L 136 252 Z" class="c-shoe" />
+
+        <!-- Left arm (relaxed, holding small notebook/cube hint) -->
+        <g class="c-arm-left">
+          <path d="M 92 142 C 74 156, 70 176, 80 192" class="c-sleeve" />
+          <circle cx="81" cy="195" r="8" class="c-skin" />
+          <!-- Mini laptop / notebook tuck -->
+          <rect x="64" y="182" width="26" height="20" rx="3" transform="rotate(-14 77 192)" class="c-note" />
+          <line x1="69" y1="190" x2="83" y2="186" class="c-note-line" />
+        </g>
+
+        <!-- Waving Right Arm -->
+        <g class="c-arm-wave">
+          <path d="M 170 142 C 192 134, 206 116, 206 94" class="c-sleeve" />
+          <!-- Hand -->
+          <circle cx="206" cy="90" r="9.5" class="c-skin" />
+          <path d="M 199 84 L 195 74 M 205 81 L 204 70 M 211 82 L 213 72 M 215 86 L 220 79" class="c-fingers" />
+          <!-- Wave motion lines -->
+          <path d="M 222 68 Q 229 76, 226 85" class="c-wave-arc" />
+          <path d="M 229 63 Q 238 74, 234 86" class="c-wave-arc c-wave-arc--2" />
+        </g>
+
+        <!-- Hoodie / Torso -->
+        <path
+          d="M 90 142 Q 92 126, 114 126 L 150 126 Q 172 126, 174 142 L 169 212 Q 168 218, 160 218 L 104 218 Q 96 218, 95 212 Z"
+          class="c-hoodie"
+        />
+        <!-- Collar & drawstrings -->
+        <path d="M 116 126 Q 132 140, 148 126" class="c-collar" />
+        <line x1="124" y1="136" x2="122" y2="162" class="c-cord" />
+        <line x1="140" y1="136" x2="142" y2="162" class="c-cord" />
+        <!-- Minimal geometric logo badge on hoodie -->
+        <text x="150" y="164" class="c-badge">f(x)</text>
+
+        <!-- Neck -->
+        <rect x="122" y="110" width="20" height="20" rx="6" class="c-skin" />
+
+        <!-- Head group (subtle tilt) -->
+        <g class="c-head">
+          <!-- Ears -->
+          <circle cx="96" cy="84" r="7" class="c-skin" />
+          <circle cx="168" cy="84" r="7" class="c-skin" />
+
+          <!-- Head shape -->
+          <rect x="98" y="42" width="68" height="74" rx="32" class="c-skin" />
+
+          <!-- Styled dark hair -->
+          <path
+            d="M 96 76 C 92 42, 114 28, 134 30 C 154 32, 172 44, 168 74 C 164 56, 152 50, 138 50 C 122 50, 110 56, 96 76 Z"
+            class="c-hair"
+          />
+          <path d="M 102 62 Q 124 44, 152 52" class="c-hair-shine" />
+
+          <!-- Eyes (animated blink) -->
+          <g class="c-eyes">
+            <ellipse cx="118" cy="82" rx="3.8" ry="4.4" class="c-eye" />
+            <ellipse cx="146" cy="82" rx="3.8" ry="4.4" class="c-eye" />
+          </g>
+
+          <!-- Clean modern glasses -->
+          <rect x="107" y="73" width="22" height="17" rx="5" class="c-glass" />
+          <rect x="135" y="73" width="22" height="17" rx="5" class="c-glass" />
+          <line x1="129" y1="81" x2="135" y2="81" class="c-glass-bridge" />
+
+          <!-- Warm smile -->
+          <path d="M 121 98 Q 132 108, 143 98" class="c-smile" />
+          <!-- Subtle cheek blush -->
+          <ellipse cx="110" cy="94" rx="4.5" ry="2.6" class="c-blush" />
+          <ellipse cx="154" cy="94" rx="4.5" ry="2.6" class="c-blush" />
+        </g>
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-greeter]');
+    if (!root) return;
+    const textEl = root.querySelector('[data-speech-text]');
+    const subEl = root.querySelector('[data-speech-sub]');
+    const charBtn = root.querySelector('[data-char-wave]');
+
+    const greetings = [
+      {
+        html: 'Hi, I&rsquo;m <strong>Satyam</strong> &mdash; welcome to my portfolio.',
+        sub: 'scroll down &amp; click a branch to unfurl ↓',
+      },
+      {
+        html: 'I build <strong>ML, CV &amp; low-latency AI</strong> systems at IIT KGP.',
+        sub: 'try clicking Career → Internships below →',
+      },
+      {
+        html: 'Off the clock: <strong>card magic, cubing, chess &amp; Matiks.</strong>',
+        sub: 'follow the line down to explore everything ↓',
+      },
+    ];
+
+    let idx = 0;
+
+    function triggerWave() {
+      root.classList.remove('is-waving-boost');
+      // Force reflow to restart wave
+      void root.offsetWidth;
+      root.classList.add('is-waving-boost');
+      idx = (idx + 1) % greetings.length;
+      if (textEl) textEl.innerHTML = greetings[idx].html;
+      if (subEl) subEl.innerHTML = greetings[idx].sub;
+    }
+
+    if (charBtn) {
+      charBtn.addEventListener('click', triggerWave);
+      charBtn.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          triggerWave();
+        }
+      });
+    }
+  })();
+</script>
+
+<style>
+  .greeter {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+
+  .speech-bubble {
+    position: relative;
+    max-width: 340px;
+    padding: 0.9rem 1.1rem;
+    border-radius: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--rule-strong);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 0.65rem;
+    text-align: left;
+    animation: bubble-in 0.65s var(--ease) both;
+  }
+
+  @keyframes bubble-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .speech-tag {
+    display: inline-block;
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+  }
+
+  .speech-text {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.08rem;
+    line-height: 1.32;
+    color: var(--ink);
+  }
+
+  .speech-text :global(strong) {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .speech-sub {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+  }
+
+  .bubble-tail {
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule-strong);
+    transform: translateX(-50%) rotate(45deg);
+  }
+
+  .char-stage {
+    width: min(290px, 82vw);
+    cursor: pointer;
+    border-radius: 999px;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .char-stage:hover {
+    transform: scale(1.03);
+  }
+
+  .char-svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  .c-shadow {
+    fill: var(--rule);
+    transform-origin: 132px 258px;
+    animation: shadow-breathe 3.6s ease-in-out infinite;
+  }
+
+  .c-ring {
+    fill: none;
+    stroke: var(--rule-strong);
+    stroke-width: 1.2;
+    stroke-dasharray: 6 8;
+    transform-origin: 132px 128px;
+    animation: ring-spin 28s linear infinite;
+  }
+
+  .c-orb--accent { fill: var(--accent-fill); }
+  .c-orb--sec { fill: var(--ink); }
+  .c-orb--warn { fill: var(--ink-faint); }
+
+  .c-body {
+    transform-origin: 132px 250px;
+    animation: body-breathe 3.6s ease-in-out infinite;
+  }
+
+  .c-hoodie {
+    fill: #1A1A1A;
+    stroke: #C6FF00;
+    stroke-width: 1.5;
+  }
+
+  .c-sleeve {
+    fill: none;
+    stroke: #1A1A1A;
+    stroke-width: 19;
+    stroke-linecap: round;
+  }
+
+  .c-collar {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.25);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+  }
+
+  .c-cord {
+    stroke: #C6FF00;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .c-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    fill: #C6FF00;
+  }
+
+  .c-pants {
+    fill: #2B2B2B;
+  }
+
+  [data-theme='light'] .c-pants {
+    fill: #333333;
+  }
+
+  .c-shoe {
+    fill: #F5F5F5;
+    stroke: #111111;
+    stroke-width: 2;
+  }
+
+  .c-skin {
+    fill: #E6B89C;
+  }
+
+  .c-hair {
+    fill: #141414;
+  }
+
+  [data-theme='dark'] .c-hair {
+    fill: #050505;
+  }
+
+  .c-hair-shine {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .c-eye {
+    fill: #111111;
+  }
+
+  .c-eyes {
+    transform-origin: 132px 82px;
+    animation: eye-blink 4.6s ease-in-out infinite;
+  }
+
+  .c-glass {
+    fill: rgba(255, 255, 255, 0.14);
+    stroke: #111111;
+    stroke-width: 2.2;
+  }
+
+  .c-glass-bridge {
+    stroke: #111111;
+    stroke-width: 2.2;
+  }
+
+  .c-smile {
+    fill: none;
+    stroke: #7C2D12;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+  }
+
+  .c-blush {
+    fill: rgba(220, 120, 90, 0.22);
+  }
+
+  .c-note {
+    fill: #FAFAFA;
+    stroke: #111111;
+    stroke-width: 1.8;
+  }
+
+  .c-note-line {
+    stroke: #3F6212;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .c-fingers {
+    fill: none;
+    stroke: #E6B89C;
+    stroke-width: 3.6;
+    stroke-linecap: round;
+  }
+
+  .c-wave-arc {
+    fill: none;
+    stroke: var(--accent-fill);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    opacity: 0;
+    animation: wave-ping 2.6s ease-in-out infinite;
+  }
+
+  .c-wave-arc--2 {
+    animation-delay: 0.18s;
+  }
+
+  .c-arm-wave {
+    transform-origin: 170px 142px;
+    animation: hand-wave 2.6s ease-in-out infinite;
+  }
+
+  .greeter.is-waving-boost .c-arm-wave {
+    animation: hand-wave-fast 0.48s ease-in-out 3;
+  }
+
+  .c-head {
+    transform-origin: 132px 112px;
+    animation: head-bob 3.6s ease-in-out infinite;
+  }
+
+  @keyframes hand-wave {
+    0%, 55%, 100% { transform: rotate(0deg); }
+    12% { transform: rotate(-16deg); }
+    24% { transform: rotate(10deg); }
+    36% { transform: rotate(-13deg); }
+    46% { transform: rotate(6deg); }
+  }
+
+  @keyframes hand-wave-fast {
+    0%, 100% { transform: rotate(0deg); }
+    35% { transform: rotate(-20deg); }
+    70% { transform: rotate(12deg); }
+  }
+
+  @keyframes wave-ping {
+    0%, 52%, 100% { opacity: 0; transform: translateX(0); }
+    16%, 38% { opacity: 0.85; transform: translateX(2px); }
+  }
+
+  @keyframes body-breathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  @keyframes head-bob {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(1.6deg); }
+  }
+
+  @keyframes shadow-breathe {
+    0%, 100% { transform: scaleX(1); opacity: 0.9; }
+    50% { transform: scaleX(0.93); opacity: 0.6; }
+  }
+
+  @keyframes eye-blink {
+    0%, 44%, 48%, 100% { transform: scaleY(1); }
+    46% { transform: scaleY(0.1); }
+  }
+
+  @keyframes ring-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>

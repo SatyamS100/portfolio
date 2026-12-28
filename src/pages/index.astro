@@ -1,0 +1,280 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GreetingCharacter from '../components/GreetingCharacter.astro';
+import UnfurlExplorer from '../components/UnfurlExplorer.astro';
+import NeuralGraph from '../components/NeuralGraph.astro';
+import AgenticSlot from '../components/AgenticSlot.astro';
+import { profile } from '../data/profile';
+---
+
+<BaseLayout activeNav="home">
+  <!-- ACT 01 — DYNAMIC GREETING HERO -->
+  <section id="intro" class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-top-meta">
+            <span class="tag tag--ok">
+              <span class="rule-dot" aria-hidden="true"></span>
+              {profile.availability}
+            </span>
+          </div>
+
+          <h1 class="hero-name serif">
+            {profile.name}
+          </h1>
+
+          <p class="hero-role mono">
+            {profile.headline} · IIT Kharagpur (2028) · Co-Founder @ MusiQ
+          </p>
+
+          <p class="hero-summary">
+            {profile.introSummary}
+          </p>
+
+          <div class="hero-cta-row">
+            <a href="#explore" class="btn btn--primary">Start exploring ↓</a>
+            <a href={profile.resumeUrl} class="btn" target="_blank" rel="noopener">
+              Resume PDF ↗
+            </a>
+            <a href={`mailto:${profile.email}`} class="btn btn--ghost">
+              Email me
+            </a>
+          </div>
+
+          <div class="hero-links mono">
+            <a href={profile.links.github} target="_blank" rel="noopener">GitHub ↗</a>
+            <span aria-hidden="true">/</span>
+            <a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
+            <span aria-hidden="true">/</span>
+            <a href={profile.links.codeforces} target="_blank" rel="noopener">Codeforces ↗</a>
+            <span class="loc">{profile.location}</span>
+          </div>
+
+          <!-- Compact metrics row -->
+          <dl class="hero-metrics" aria-label="Headline metrics">
+            {profile.quickMetrics.map((m) => (
+              <div class="hm-item">
+                <dt class="serif">{m.value}</dt>
+                <dd class="mono">{m.label}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <GreetingCharacter />
+        </div>
+      </div>
+    </div>
+
+    <!-- Flowing line bridging hero directly into the unfurling explorer -->
+    <a href="#explore" class="scroll-conduit" aria-label="Follow the line down to explore">
+      <svg viewBox="0 0 60 76" class="conduit-svg" aria-hidden="true">
+        <line x1="30" y1="0" x2="30" y2="70" class="conduit-base" />
+        <line x1="30" y1="0" x2="30" y2="70" class="conduit-flow" />
+        <circle cx="30" cy="68" r="5" class="conduit-dot" />
+      </svg>
+    </a>
+  </section>
+
+  <!-- ACT 02 — DYNAMIC UNFURLING EXPLORER (All Career, Work, Credentials & Lab Log live here) -->
+  <section id="explore" class="section explore-section">
+    <div class="container">
+      <div class="section-header section-header--split reveal">
+        <div>
+          <span class="eyebrow">
+            <span class="eyebrow-index">§ 02</span> Interactive Map · Click to Unfurl
+          </span>
+          <h2 class="section-title">Follow a line, watch it <em>unfurl.</em></h2>
+        </div>
+        <p class="section-lede">
+          Everything lives in one moving map—<strong>Career</strong> (internships, ongoing &amp; completed work),
+          <strong>Hobbies &amp; Mind</strong>, <strong>Credentials</strong>, and <strong>Lab Log</strong>.
+          Click any node to travel deeper past the edge of the screen.
+        </p>
+      </div>
+
+      <div class="reveal">
+        <UnfurlExplorer />
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 03 — INTERACTIVE HOBBIES NEURAL NETWORK -->
+  <section id="hobbies-map" class="section">
+    <div class="container">
+      <div class="section-header section-header--split reveal">
+        <div>
+          <span class="eyebrow">
+            <span class="eyebrow-index">§ 03</span> Deep Learning · Hobbies &amp; Curiosity
+          </span>
+          <h2 class="section-title">How curiosity maps to <em>craft.</em></h2>
+        </div>
+        <p class="section-lede">
+          Hover or click any neuron in this 4→4→8 network to trace how my instincts branch into
+          card magic, speedcubing, YouTube, Instagram, reading, chess, Matiks speed maths, and puzzles.
+        </p>
+      </div>
+
+      <div class="reveal">
+        <NeuralGraph />
+      </div>
+    </div>
+  </section>
+
+  <AgenticSlot />
+</BaseLayout>
+
+<style>
+  /* Hero */
+  .hero {
+    position: relative;
+    padding-block: clamp(2.25rem, 5vw, 3.75rem) 0;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+    align-items: center;
+  }
+
+  @media (min-width: 920px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 3rem;
+    }
+  }
+
+  .hero-top-meta {
+    margin-bottom: 0.9rem;
+  }
+
+  .hero-name {
+    margin: 0;
+    font-size: clamp(2.5rem, 5.8vw, 4.1rem);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+
+  .hero-role {
+    margin: 0.85rem 0 0;
+    font-size: 0.84rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .hero-summary {
+    margin: 1.05rem 0 1.45rem;
+    font-size: 1.01rem;
+    line-height: 1.65;
+    color: var(--ink-muted);
+    max-width: 54ch;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+  }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    font-size: 0.76rem;
+    color: var(--ink-faint);
+  }
+
+  .hero-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+
+  .hero-links a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .hero-links .loc {
+    flex-basis: 100%;
+    margin-top: 0.15rem;
+    color: var(--ink-faint);
+  }
+
+  .hero-metrics {
+    margin: 1.65rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem 1.25rem;
+  }
+
+  @media (min-width: 560px) {
+    .hero-metrics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .hm-item {
+    margin: 0;
+  }
+
+  .hm-item dt {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .hm-item dd {
+    margin: 0.18rem 0 0;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+  }
+
+  /* Animated vertical bridge line */
+  .scroll-conduit {
+    display: flex;
+    justify-content: center;
+    margin-top: 1.5rem;
+    text-decoration: none;
+  }
+
+  .conduit-svg {
+    width: 60px;
+    height: 76px;
+    overflow: visible;
+  }
+
+  .conduit-base {
+    stroke: var(--rule-strong);
+    stroke-width: 2;
+  }
+
+  .conduit-flow {
+    stroke: var(--accent-fill);
+    stroke-width: 2.5;
+    stroke-dasharray: 10 18;
+    animation: flow-line 1.2s linear infinite;
+  }
+
+  .conduit-dot {
+    fill: var(--accent-fill);
+    animation: dot-pulse 1.8s ease-in-out infinite;
+  }
+
+  .explore-section {
+    padding-top: clamp(2rem, 4vw, 3rem);
+    border-top: 0;
+  }
+</style>

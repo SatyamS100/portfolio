@@ -1,0 +1,448 @@
+---
+/**
+ * Act 01 — Interactive Classical ML Regression Plot.
+ * Pure vanilla Canvas 2D (DPR-scaled, <3KB JS, zero external dependencies).
+ */
+---
+
+<div class="plate ml-plate" data-ml-widget>
+  <div class="ml-toolbar mono">
+    <div class="ml-tabs" role="group" aria-label="Regression model degree">
+      <button type="button" class="ml-tab is-active" data-degree="1" aria-pressed="true">deg=1 linear</button>
+      <button type="button" class="ml-tab" data-degree="2" aria-pressed="false">deg=2 poly</button>
+    </div>
+    <div class="ml-actions">
+      <button type="button" class="ml-tab is-active" data-residuals aria-pressed="true">residuals</button>
+      <button type="button" class="ml-tab" data-reset>reset</button>
+    </div>
+  </div>
+
+  <div class="ml-canvas-wrap">
+    <canvas
+      data-ml-canvas
+      width="560"
+      height="340"
+      aria-label="Interactive scatter plot and regression fit. Click anywhere to add a data point."
+    ></canvas>
+    <span class="ml-hint mono">click plot to add data point →</span>
+  </div>
+
+  <div class="plate-caption">
+    <span data-ml-eq class="ml-eq">ŷ = 0.00x + 0.00</span>
+    <span class="ml-stats">
+      <span data-ml-r2>R² = 0.00</span>
+      <span aria-hidden="true">·</span>
+      <span data-ml-mse>MSE = 0.000</span>
+      <span aria-hidden="true">·</span>
+      <span data-ml-n>n = 0</span>
+    </span>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const widget = document.querySelector('[data-ml-widget]');
+    if (!widget) return;
+    const canvas = widget.querySelector('[data-ml-canvas]');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const eqEl = widget.querySelector('[data-ml-eq]');
+    const r2El = widget.querySelector('[data-ml-r2]');
+    const mseEl = widget.querySelector('[data-ml-mse]');
+    const nEl = widget.querySelector('[data-ml-n]');
+    const degreeBtns = widget.querySelectorAll('[data-degree]');
+    const residualBtn = widget.querySelector('[data-residuals]');
+    const resetBtn = widget.querySelector('[data-reset]');
+
+    // Normalized data space [0..10] x [0..10] representing "Effort / Iterations" vs "System Impact"
+    const SEED_POINTS = [
+      { x: 0.9, y: 1.6 },
+      { x: 1.7, y: 2.3 },
+      { x: 2.6, y: 3.1 },
+      { x: 3.5, y: 3.5 },
+      { x: 4.3, y: 4.8 },
+      { x: 5.2, y: 5.1 },
+      { x: 6.1, y: 6.2 },
+      { x: 6.9, y: 6.6 },
+      { x: 7.9, y: 7.8 },
+      { x: 8.6, y: 8.1 },
+      { x: 9.2, y: 9.0 },
+    ];
+
+    let points = SEED_POINTS.map((p) => ({ ...p }));
+    let degree = 1;
+    let showResiduals = true;
+
+    const PAD = { top: 24, right: 22, bottom: 38, left: 42 };
+    const DOMAIN = 10;
+
+    function getThemeColors() {
+      const styles = getComputedStyle(document.documentElement);
+      return {
+        bg: styles.getPropertyValue('--bg-card').trim() || '#191919',
+        ink: styles.getPropertyValue('--ink').trim() || '#F5F5F5',
+        faint: styles.getPropertyValue('--ink-faint').trim() || '#737373',
+        rule: styles.getPropertyValue('--rule').trim() || 'rgba(255,255,255,0.11)',
+        accent: styles.getPropertyValue('--accent-fill').trim() || '#C6FF00',
+        secondary: styles.getPropertyValue('--secondary').trim() || '#A3A3A3',
+      };
+    }
+
+    function solveLinear(pts) {
+      const n = pts.length;
+      if (n < 2) return [0, pts[0]?.y ?? 5];
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (const p of pts) {
+        sx += p.x;
+        sy += p.y;
+        sxx += p.x * p.x;
+        sxy += p.x * p.y;
+      }
+      const denom = n * sxx - sx * sx;
+      if (Math.abs(denom) < 1e-9) return [0, sy / n];
+      const m = (n * sxy - sx * sy) / denom;
+      const b = (sy - m * sx) / n;
+      return [b, m]; // ascending powers: c0 + c1*x
+    }
+
+    function solveQuadratic(pts) {
+      if (pts.length < 3) return [...solveLinear(pts), 0];
+      // Build 3x3 normal equations A * c = v
+      const S = [0, 0, 0, 0, 0];
+      const V = [0, 0, 0];
+      for (const p of pts) {
+        const x = p.x;
+        const x2 = x * x;
+        S[0] += 1;
+        S[1] += x;
+        S[2] += x2;
+        S[3] += x2 * x;
+        S[4] += x2 * x2;
+        V[0] += p.y;
+        V[1] += x * p.y;
+        V[2] += x2 * p.y;
+      }
+      const M = [
+        [S[0], S[1], S[2], V[0]],
+        [S[1], S[2], S[3], V[1]],
+        [S[2], S[3], S[4], V[2]],
+      ];
+      // Gaussian elimination with partial pivoting
+      for (let i = 0; i < 3; i++) {
+        let maxRow = i;
+        for (let r = i + 1; r < 3; r++) {
+          if (Math.abs(M[r][i]) > Math.abs(M[maxRow][i])) maxRow = r;
+        }
+        [M[i], M[maxRow]] = [M[maxRow], M[i]];
+        if (Math.abs(M[i][i]) < 1e-9) return [...solveLinear(pts), 0];
+        for (let r = i + 1; r < 3; r++) {
+          const factor = M[r][i] / M[i][i];
+          for (let c = i; c < 4; c++) M[r][c] -= factor * M[i][c];
+        }
+      }
+      const c = [0, 0, 0];
+      for (let i = 2; i >= 0; i--) {
+        let sum = M[i][3];
+        for (let j = i + 1; j < 3; j++) sum -= M[i][j] * c[j];
+        c[i] = sum / M[i][i];
+      }
+      return c; // c0 + c1*x + c2*x^2
+    }
+
+    function predict(coeffs, x) {
+      return coeffs.reduce((acc, c, i) => acc + c * Math.pow(x, i), 0);
+    }
+
+    function render() {
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(260, Math.round(rect.width || 520));
+      const height = Math.round(width * 0.62);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = getThemeColors();
+      const plotW = width - PAD.left - PAD.right;
+      const plotH = height - PAD.top - PAD.bottom;
+
+      const toX = (x) => PAD.left + (x / DOMAIN) * plotW;
+      const toY = (y) => PAD.top + plotH - (y / DOMAIN) * plotH;
+
+      // Clear
+      ctx.fillStyle = colors.bg;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle graph grid
+      ctx.strokeStyle = colors.rule;
+      ctx.lineWidth = 1;
+      for (let t = 0; t <= DOMAIN; t += 2) {
+        const gx = Math.round(toX(t)) + 0.5;
+        const gy = Math.round(toY(t)) + 0.5;
+        ctx.beginPath();
+        ctx.moveTo(gx, PAD.top);
+        ctx.lineTo(gx, PAD.top + plotH);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(PAD.left, gy);
+        ctx.lineTo(PAD.left + plotW, gy);
+        ctx.stroke();
+      }
+
+      // Axes
+      ctx.strokeStyle = colors.faint;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(PAD.left, PAD.top);
+      ctx.lineTo(PAD.left, PAD.top + plotH);
+      ctx.lineTo(PAD.left + plotW, PAD.top + plotH);
+      ctx.stroke();
+
+      // Axis ticks & labels
+      ctx.fillStyle = colors.faint;
+      ctx.font = '10px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let t = 0; t <= DOMAIN; t += 2) {
+        ctx.fillText(String(t), toX(t), PAD.top + plotH + 6);
+      }
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let t = 0; t <= DOMAIN; t += 2) {
+        ctx.fillText(String(t), PAD.left - 8, toY(t));
+      }
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText('x · iterations', PAD.left + plotW / 2, height - 4);
+
+      ctx.save();
+      ctx.translate(12, PAD.top + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText('y · impact', 0, 0);
+      ctx.restore();
+
+      // Fit model
+      const coeffs = degree === 2 ? solveQuadratic(points) : solveLinear(points);
+
+      // Compute MSE & R²
+      const meanY = points.reduce((s, p) => s + p.y, 0) / points.length;
+      let ssRes = 0;
+      let ssTot = 0;
+      for (const p of points) {
+        const yHat = predict(coeffs, p.x);
+        ssRes += (p.y - yHat) ** 2;
+        ssTot += (p.y - meanY) ** 2;
+      }
+      const mse = ssRes / points.length;
+      const r2 = ssTot > 1e-9 ? Math.max(-9.99, 1 - ssRes / ssTot) : 1;
+
+      // Residual dashed lines
+      if (showResiduals) {
+        ctx.save();
+        ctx.strokeStyle = colors.secondary;
+        ctx.globalAlpha = 0.55;
+        ctx.setLineDash([3, 3]);
+        ctx.lineWidth = 1;
+        for (const p of points) {
+          const yHat = Math.max(0, Math.min(DOMAIN, predict(coeffs, p.x)));
+          ctx.beginPath();
+          ctx.moveTo(toX(p.x), toY(p.y));
+          ctx.lineTo(toX(p.x), toY(yHat));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Fitted curve
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(PAD.left, PAD.top, plotW, plotH);
+      ctx.clip();
+
+      ctx.strokeStyle = colors.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const steps = 80;
+      for (let i = 0; i <= steps; i++) {
+        const x = (i / steps) * DOMAIN;
+        const y = predict(coeffs, x);
+        if (i === 0) ctx.moveTo(toX(x), toY(y));
+        else ctx.lineTo(toX(x), toY(y));
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      // Scatter points
+      for (const p of points) {
+        const cx = toX(p.x);
+        const cy = toY(p.y);
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.3, 0, Math.PI * 2);
+        ctx.fillStyle = colors.bg;
+        ctx.fill();
+        ctx.lineWidth = 1.9;
+        ctx.strokeStyle = colors.ink;
+        ctx.stroke();
+      }
+
+      // Update caption readout
+      if (eqEl) {
+        if (degree === 1) {
+          const [b, m] = coeffs;
+          const sign = b >= 0 ? '+' : '−';
+          eqEl.textContent = `ŷ = ${m.toFixed(2)}x ${sign} ${Math.abs(b).toFixed(2)}`;
+        } else {
+          const [c0, c1, c2] = coeffs;
+          const s1 = c1 >= 0 ? '+' : '−';
+          const s0 = c0 >= 0 ? '+' : '−';
+          eqEl.textContent = `ŷ = ${c2.toFixed(2)}x² ${s1} ${Math.abs(c1).toFixed(2)}x ${s0} ${Math.abs(c0).toFixed(2)}`;
+        }
+      }
+      if (r2El) r2El.textContent = `R² = ${r2.toFixed(2)}`;
+      if (mseEl) mseEl.textContent = `MSE = ${mse.toFixed(2)}`;
+      if (nEl) nEl.textContent = `n = ${points.length}`;
+    }
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const width = rect.width;
+      const height = rect.height;
+      const plotW = width - PAD.left - PAD.right;
+      const plotH = height - PAD.top - PAD.bottom;
+
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      if (px < PAD.left || px > PAD.left + plotW || py < PAD.top || py > PAD.top + plotH) return;
+
+      const x = ((px - PAD.left) / plotW) * DOMAIN;
+      const y = ((PAD.top + plotH - py) / plotH) * DOMAIN;
+      points.push({ x, y });
+      if (points.length > 42) points.shift();
+      render();
+    });
+
+    degreeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        degree = Number(btn.getAttribute('data-degree') || 1);
+        degreeBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+        render();
+      });
+    });
+
+    if (residualBtn) {
+      residualBtn.addEventListener('click', () => {
+        showResiduals = !showResiduals;
+        residualBtn.classList.toggle('is-active', showResiduals);
+        residualBtn.setAttribute('aria-pressed', String(showResiduals));
+        render();
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        points = SEED_POINTS.map((p) => ({ ...p }));
+        render();
+      });
+    }
+
+    window.addEventListener('resize', render);
+    window.addEventListener('sss-theme-change', render);
+    // Defer once to ensure fonts & layout settled
+    requestAnimationFrame(render);
+  })();
+</script>
+
+<style>
+  .ml-plate {
+    display: grid;
+    overflow: hidden;
+  }
+
+  .ml-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.65rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg-elev);
+    font-size: 0.7rem;
+  }
+
+  .ml-tabs,
+  .ml-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .ml-tab {
+    padding: 0.22rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    background: transparent;
+    color: var(--ink-faint);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    transition: background-color 0.14s var(--ease), color 0.14s var(--ease), border-color 0.14s var(--ease);
+  }
+
+  .ml-tab:hover {
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+
+  .ml-tab.is-active {
+    background: var(--bg-card);
+    color: var(--accent);
+    border-color: var(--rule-strong);
+  }
+
+  .ml-canvas-wrap {
+    position: relative;
+    cursor: crosshair;
+  }
+
+  .ml-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ml-hint {
+    position: absolute;
+    top: 10px;
+    left: 52px;
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+    pointer-events: none;
+    background: color-mix(in srgb, var(--bg-card) 86%, transparent);
+    padding: 0.1rem 0.35rem;
+    border-radius: 2px;
+  }
+
+  .ml-eq {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .ml-stats {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+</style>

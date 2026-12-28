@@ -1,0 +1,534 @@
+---
+/**
+ * Act 02 — Textbook-style Interactive MLP Graph (Deep Learning).
+ * Maps Drives (Input) -> Thinking (Hidden) -> Hobbies (Output).
+ */
+import { neuralNodes, neuralEdges } from '../data/neural';
+
+const inputs = neuralNodes.filter((n) => n.layer === 'input');
+const hidden = neuralNodes.filter((n) => n.layer === 'hidden');
+const outputs = neuralNodes.filter((n) => n.layer === 'output');
+
+const W = 780;
+const H = 430;
+const X_COL = { input: 158, hidden: 392, output: 616 };
+
+function getY(index: number, total: number, top: number, bottom: number) {
+  if (total === 1) return (top + bottom) / 2;
+  return top + (index / (total - 1)) * (bottom - top);
+}
+
+const positions = new Map<string, { x: number; y: number }>();
+inputs.forEach((n, i) => positions.set(n.id, { x: X_COL.input, y: getY(i, inputs.length, 76, 360) }));
+hidden.forEach((n, i) => positions.set(n.id, { x: X_COL.hidden, y: getY(i, hidden.length, 76, 360) }));
+outputs.forEach((n, i) => positions.set(n.id, { x: X_COL.output, y: getY(i, outputs.length, 54, 384) }));
+
+const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
+---
+
+<div class="neural-layout" data-neural-root>
+  <div class="plate neural-plate">
+    <div class="neural-head mono">
+      <span>fig. 02 — mlp_interests(x) · hover or click any neuron</span>
+      <span class="neural-reset-wrap">
+        <button type="button" class="nn-reset" data-nn-reset>clear focus</button>
+      </span>
+    </div>
+
+    <div class="neural-svg-wrap">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label="Interactive neural network connecting Satyam's drives, thinking patterns, and hobbies"
+        class="neural-svg"
+      >
+        <!-- Layer labels -->
+        <text x={X_COL.input} y="24" text-anchor="middle" class="nn-layer-title">
+          INPUT · DRIVES (4)
+        </text>
+        <text x={X_COL.hidden} y="24" text-anchor="middle" class="nn-layer-title">
+          HIDDEN · THINKING (4)
+        </text>
+        <text x={X_COL.output} y="24" text-anchor="middle" class="nn-layer-title">
+          OUTPUT · HOBBIES (8)
+        </text>
+
+        <!-- Edges -->
+        <g class="nn-edges">
+          {neuralEdges.map((edge) => {
+            const a = positions.get(edge.from)!;
+            const b = positions.get(edge.to)!;
+            const dx = (b.x - a.x) * 0.48;
+            const d = `M ${a.x} ${a.y} C ${a.x + dx} ${a.y}, ${b.x - dx} ${b.y}, ${b.x} ${b.y}`;
+            return (
+              <g class="nn-edge-group" data-from={edge.from} data-to={edge.to} data-weight={edge.weight}>
+                <path
+                  d={d}
+                  class="nn-edge"
+                  style={`stroke-width: ${(0.8 + edge.weight * 1.15).toFixed(2)}`}
+                />
+                <path d={d} class="nn-edge-pulse" />
+              </g>
+            );
+          })}
+        </g>
+
+        <!-- Nodes -->
+        <g class="nn-nodes">
+          {neuralNodes.map((node) => {
+            const pos = positions.get(node.id)!;
+            const r = node.layer === 'output' ? 11 : 14;
+            const labelX =
+              node.layer === 'input'
+                ? pos.x - 22
+                : node.layer === 'output'
+                  ? pos.x + 19
+                  : pos.x;
+            const labelY = node.layer === 'hidden' ? pos.y - 23 : pos.y + 4;
+            const anchor =
+              node.layer === 'input' ? 'end' : node.layer === 'output' ? 'start' : 'middle';
+
+            return (
+              <g
+                class:list={['nn-node', `nn-node--${node.layer}`]}
+                data-node-id={node.id}
+                data-node-label={node.label}
+                data-node-tag={node.tag}
+                data-node-layer={node.layer}
+                data-node-note={node.note}
+                tabindex="0"
+                role="button"
+                aria-label={`${node.label}: ${node.note}`}
+              >
+                <circle cx={pos.x} cy={pos.y} r={r + 8} class="nn-hit" />
+                <circle cx={pos.x} cy={pos.y} r={r} class="nn-circle" />
+                <circle cx={pos.x} cy={pos.y} r="3" class="nn-core" />
+                <text x={labelX} y={labelY} text-anchor={anchor} class="nn-label">
+                  {node.label}
+                </text>
+                {node.sublabel && node.layer === 'hidden' && (
+                  <text x={pos.x} y={pos.y + 29} text-anchor="middle" class="nn-sublabel">
+                    {node.sublabel}
+                  </text>
+                )}
+              </g>
+            );
+          })}
+        </g>
+      </svg>
+    </div>
+
+    <div class="plate-caption">
+      <span>activation: ReLU / tanh</span>
+      <span>16 nodes · 26 weighted edges · click any neuron</span>
+    </div>
+  </div>
+
+  <!-- Editorial margin annotation panel -->
+  <aside class="plate neural-note" aria-live="polite">
+    <div class="note-meta mono">
+      <span class="tag tag--accent" data-note-tag>{defaultNode.tag}</span>
+      <span data-note-layer class="note-layer">layer: {defaultNode.layer}</span>
+    </div>
+    <h3 class="note-title serif" data-note-title>{defaultNode.label}</h3>
+    <p class="note-body" data-note-body>{defaultNode.note}</p>
+
+    <div class="note-divider"></div>
+
+    <p class="note-list-head mono">quick jump · hobbies</p>
+    <div class="hobby-chips">
+      {outputs.map((n) => (
+        <button
+          type="button"
+          class:list={['hobby-chip mono', { 'is-active': n.id === defaultNode.id }]}
+          data-nn-chip={n.id}
+        >
+          {n.label}
+        </button>
+      ))}
+    </div>
+  </aside>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-neural-root]');
+    if (!root) return;
+
+    const nodes = [...root.querySelectorAll('[data-node-id]')];
+    const edges = [...root.querySelectorAll('.nn-edge-group')];
+    const chips = [...root.querySelectorAll('[data-nn-chip]')];
+    const resetBtn = root.querySelector('[data-nn-reset]');
+
+    const tagEl = root.querySelector('[data-note-tag]');
+    const layerEl = root.querySelector('[data-note-layer]');
+    const titleEl = root.querySelector('[data-note-title]');
+    const bodyEl = root.querySelector('[data-note-body]');
+
+    let lockedId = 'magic';
+
+    const nodeMap = new Map(nodes.map((n) => [n.getAttribute('data-node-id'), n]));
+
+    function getConnected(id) {
+      const activeNodes = new Set([id]);
+      const activeEdges = new Set();
+
+      // Forward + backward 1-hop and 2-hop propagation through hidden layer
+      const step = (seedSet, direction) => {
+        const next = new Set();
+        edges.forEach((e, idx) => {
+          const from = e.getAttribute('data-from');
+          const to = e.getAttribute('data-to');
+          if (direction === 'fwd' && seedSet.has(from)) {
+            activeEdges.add(idx);
+            activeNodes.add(to);
+            next.add(to);
+          } else if (direction === 'bwd' && seedSet.has(to)) {
+            activeEdges.add(idx);
+            activeNodes.add(from);
+            next.add(from);
+          }
+        });
+        return next;
+      };
+
+      const fwd1 = step(new Set([id]), 'fwd');
+      step(fwd1, 'fwd');
+      const bwd1 = step(new Set([id]), 'bwd');
+      step(bwd1, 'bwd');
+
+      return { activeNodes, activeEdges };
+    }
+
+    function applyFocus(id) {
+      if (!id || !nodeMap.has(id)) {
+        root.classList.remove('has-focus');
+        nodes.forEach((n) => n.classList.remove('is-selected', 'is-connected'));
+        edges.forEach((e) => e.classList.remove('is-active'));
+        chips.forEach((c) => c.classList.remove('is-active'));
+        return;
+      }
+
+      root.classList.add('has-focus');
+      const { activeNodes, activeEdges } = getConnected(id);
+
+      nodes.forEach((n) => {
+        const nid = n.getAttribute('data-node-id');
+        n.classList.toggle('is-selected', nid === id);
+        n.classList.toggle('is-connected', activeNodes.has(nid) && nid !== id);
+      });
+
+      edges.forEach((e, idx) => {
+        e.classList.toggle('is-active', activeEdges.has(idx));
+      });
+
+      chips.forEach((c) => {
+        c.classList.toggle('is-active', c.getAttribute('data-nn-chip') === id);
+      });
+
+      const el = nodeMap.get(id);
+      if (el) {
+        if (tagEl) tagEl.textContent = el.getAttribute('data-node-tag') || '';
+        if (layerEl) layerEl.textContent = `layer: ${el.getAttribute('data-node-layer') || ''}`;
+        if (titleEl) titleEl.textContent = el.getAttribute('data-node-label') || '';
+        if (bodyEl) bodyEl.textContent = el.getAttribute('data-node-note') || '';
+      }
+    }
+
+    nodes.forEach((node) => {
+      const id = node.getAttribute('data-node-id');
+      node.addEventListener('mouseenter', () => applyFocus(id));
+      node.addEventListener('click', () => {
+        lockedId = id;
+        applyFocus(id);
+      });
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          lockedId = id;
+          applyFocus(id);
+        }
+      });
+    });
+
+    const svgWrap = root.querySelector('.neural-svg-wrap');
+    if (svgWrap) {
+      svgWrap.addEventListener('mouseleave', () => applyFocus(lockedId));
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const id = chip.getAttribute('data-nn-chip');
+        lockedId = id;
+        applyFocus(id);
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        lockedId = null;
+        applyFocus(null);
+      });
+    }
+
+    // Start with a tasteful default pathway highlighted
+    applyFocus(lockedId);
+  })();
+</script>
+
+<style>
+  .neural-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 960px) {
+    .neural-layout {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+      align-items: stretch;
+    }
+  }
+
+  .neural-plate {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .neural-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg-elev);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+  }
+
+  .nn-reset {
+    border: 1px solid var(--rule);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.67rem;
+    padding: 0.16rem 0.45rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .nn-reset:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .neural-svg-wrap {
+    flex: 1;
+    padding: 0.75rem 0.5rem;
+    display: flex;
+    align-items: center;
+    overflow-x: auto;
+  }
+
+  .neural-svg {
+    width: 100%;
+    min-width: 560px;
+    height: auto;
+  }
+
+  .nn-layer-title {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    fill: var(--ink-faint);
+  }
+
+  .nn-edge {
+    fill: none;
+    stroke: var(--rule-strong);
+    transition: stroke 0.2s var(--ease), opacity 0.2s var(--ease);
+  }
+
+  .nn-edge-pulse {
+    fill: none;
+    stroke: var(--accent-fill);
+    stroke-width: 2.2;
+    stroke-dasharray: 10 38;
+    stroke-linecap: round;
+    opacity: 0;
+  }
+
+  .neural-layout.has-focus .nn-edge {
+    opacity: 0.16;
+  }
+
+  .neural-layout.has-focus .nn-edge-group.is-active .nn-edge {
+    stroke: var(--accent);
+    opacity: 0.65;
+  }
+
+  .neural-layout.has-focus .nn-edge-group.is-active .nn-edge-pulse {
+    opacity: 0.9;
+    animation: nn-signal 1.75s linear infinite;
+  }
+
+  @keyframes nn-signal {
+    from {
+      stroke-dashoffset: 96;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .nn-node {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .nn-hit {
+    fill: transparent;
+  }
+
+  .nn-circle {
+    fill: var(--bg-card);
+    stroke: var(--ink-muted);
+    stroke-width: 1.4;
+    transition: stroke 0.18s var(--ease), fill 0.18s var(--ease), opacity 0.18s var(--ease);
+  }
+
+  .nn-core {
+    fill: var(--ink-faint);
+    transition: fill 0.18s var(--ease);
+  }
+
+  .nn-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    fill: var(--ink);
+    transition: fill 0.18s var(--ease), opacity 0.18s var(--ease);
+  }
+
+  .nn-sublabel {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--ink-faint);
+  }
+
+  .neural-layout.has-focus .nn-node .nn-circle,
+  .neural-layout.has-focus .nn-node .nn-label,
+  .neural-layout.has-focus .nn-node .nn-sublabel {
+    opacity: 0.34;
+  }
+
+  .neural-layout.has-focus .nn-node.is-connected .nn-circle {
+    opacity: 1;
+    stroke: var(--secondary);
+    fill: var(--secondary-soft);
+  }
+
+  .neural-layout.has-focus .nn-node.is-connected .nn-core {
+    fill: var(--secondary);
+  }
+
+  .neural-layout.has-focus .nn-node.is-connected .nn-label,
+  .neural-layout.has-focus .nn-node.is-connected .nn-sublabel {
+    opacity: 1;
+  }
+
+  .neural-layout.has-focus .nn-node.is-selected .nn-circle {
+    opacity: 1;
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    fill: var(--accent-soft);
+  }
+
+  .neural-layout.has-focus .nn-node.is-selected .nn-core {
+    fill: var(--accent);
+  }
+
+  .neural-layout.has-focus .nn-node.is-selected .nn-label,
+  .neural-layout.has-focus .nn-node.is-selected .nn-sublabel {
+    opacity: 1;
+    fill: var(--ink);
+    font-weight: 600;
+  }
+
+  .neural-note {
+    padding: 1.25rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .note-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.71rem;
+  }
+
+  .note-layer {
+    color: var(--ink-faint);
+  }
+
+  .note-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.65rem;
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+
+  .note-body {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.62;
+    color: var(--ink-muted);
+  }
+
+  .note-divider {
+    height: 1px;
+    background: var(--rule);
+    margin-block: auto 0.25rem;
+  }
+
+  .note-list-head {
+    margin: 0;
+    font-size: 0.69rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .hobby-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .hobby-chip {
+    border: 1px solid var(--rule);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-size: 0.7rem;
+    padding: 0.22rem 0.5rem;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.14s var(--ease);
+  }
+
+  .hobby-chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .hobby-chip.is-active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+</style>

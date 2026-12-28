@@ -1,0 +1,246 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+
+const entries = (await getCollection('log')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const rendered = await Promise.all(
+  entries.map(async (entry) => ({
+    entry,
+    Content: (await render(entry)).Content,
+  }))
+);
+
+const statuses = ['all', 'building', 'experiment', 'reading', 'shipped'] as const;
+
+const statusClass: Record<string, string> = {
+  building: 'tag--accent',
+  shipped: 'tag--ok',
+  experiment: 'tag--secondary',
+  reading: 'tag--warn',
+};
+
+function formatDate(d: Date) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+}
+---
+
+<BaseLayout
+  title={`Lab Log — ${profile.shortName}`}
+  description="Dated field notes on what Satyam Subham Sahoo is building, reading, and experimenting with."
+  activeNav="log"
+>
+  <section class="log-page">
+    <div class="container">
+      <a href="/#explore" class="back-link mono">← Back to explore</a>
+
+      <header class="log-header">
+        <span class="eyebrow">
+          <span class="eyebrow-index">§ 05</span> Lab Log · Archive
+        </span>
+        <h1 class="log-title serif">Field notes &amp; <em>updates.</em></h1>
+        <p class="section-lede">
+          A running log of what I&rsquo;m currently building, benchmarking, reading, or tinkering with.
+          Adding an entry is just dropping a Markdown file into <code>src/content/log/</code>.
+        </p>
+      </header>
+
+      <div class="filter-bar mono" data-log-filters role="tablist" aria-label="Filter log by status">
+        {statuses.map((st, i) => (
+          <button
+            type="button"
+            class:list={['filter-btn', { 'is-active': i === 0 }]}
+            data-log-filter={st}
+            role="tab"
+            aria-selected={i === 0 ? 'true' : 'false'}
+          >
+            {st}
+          </button>
+        ))}
+      </div>
+
+      <div class="log-list" data-log-list>
+        {rendered.map(({ entry, Content }) => (
+          <article
+            id={entry.id}
+            class="plate log-entry"
+            data-log-entry
+            data-status={entry.data.status}
+          >
+            <div class="log-entry-head mono">
+              <div class="log-head-left">
+                <span class:list={['tag', statusClass[entry.data.status] || '']}>
+                  {entry.data.status}
+                </span>
+                {entry.data.tag && <span class="tag">{entry.data.tag}</span>}
+              </div>
+              <time datetime={entry.data.date.toISOString()}>
+                {formatDate(entry.data.date)}
+              </time>
+            </div>
+            <div class="log-entry-body">
+              <h2 class="log-entry-title serif">{entry.data.title}</h2>
+              <p class="log-entry-summary">{entry.data.summary}</p>
+              <div class="prose log-prose">
+                <Content />
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const bar = document.querySelector('[data-log-filters]');
+    const list = document.querySelector('[data-log-list]');
+    if (!bar || !list) return;
+    const buttons = [...bar.querySelectorAll('[data-log-filter]')];
+    const items = [...list.querySelectorAll('[data-log-entry]')];
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-log-filter');
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        items.forEach((item) => {
+          item.hidden = selected !== 'all' && item.getAttribute('data-status') !== selected;
+        });
+      });
+    });
+  })();
+</script>
+
+<style>
+  .log-page {
+    padding-block: clamp(2rem, 4.5vw, 3.5rem) 4rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    text-decoration: none;
+    margin-bottom: 1.5rem;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .log-header {
+    margin-bottom: 1.75rem;
+  }
+
+  .log-title {
+    margin: 0.35rem 0 0.75rem;
+    font-size: clamp(2.1rem, 4.6vw, 3.1rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+  }
+
+  .log-title em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .log-header code {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    background: var(--bg-elev);
+    border: 1px solid var(--rule);
+    padding: 0.08rem 0.32rem;
+    border-radius: 2px;
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .filter-btn {
+    padding: 0.36rem 0.72rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    cursor: pointer;
+    text-transform: lowercase;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .filter-btn.is-active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .log-list {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 820px;
+  }
+
+  .log-entry[hidden] {
+    display: none;
+  }
+
+  .log-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg-elev);
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+
+  .log-head-left {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .log-entry-body {
+    padding: 1.2rem 1.3rem 1.35rem;
+  }
+
+  .log-entry-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 500;
+    line-height: 1.18;
+  }
+
+  .log-entry-summary {
+    margin: 0.45rem 0 0.9rem;
+    color: var(--ink-muted);
+    font-size: 0.96rem;
+  }
+
+  .log-prose {
+    border-top: 1px solid var(--rule);
+    padding-top: 0.5rem;
+    font-size: 0.94rem;
+  }
+</style>

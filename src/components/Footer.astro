@@ -1,0 +1,333 @@
+---
+import { profile } from '../data/profile';
+---
+
+<footer id="contact" class="site-footer section">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-copy">
+        <span class="eyebrow">
+          <span class="eyebrow-index">§ 04</span> Correspondence
+        </span>
+        <h2 class="section-title">Let&rsquo;s build something <em>measurable.</em></h2>
+        <p class="footer-lede">
+          I&rsquo;m actively looking for ML, Computer Vision, and AI Engineering internships.
+          If you&rsquo;re hiring or want to talk about real-time perception, low-latency inference,
+          or card magic—reach out directly.
+        </p>
+
+        <div class="direct-row">
+          <a href={`mailto:${profile.email}`} class="email-link mono">
+            {profile.email}
+          </a>
+          <button
+            type="button"
+            class="btn copy-btn"
+            data-copy-email={profile.email}
+          >
+            Copy email
+          </button>
+        </div>
+
+        <ul class="social-list mono" aria-label="External profiles">
+          <li>
+            <a href={profile.links.linkedin} target="_blank" rel="noopener">
+              LinkedIn <span>↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.links.github} target="_blank" rel="noopener">
+              GitHub <span>↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.links.codeforces} target="_blank" rel="noopener">
+              Codeforces <span>↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={profile.resumeUrl} target="_blank" rel="noopener">
+              Resume PDF <span>↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="plate form-plate">
+        <div class="form-head mono">
+          <span>dispatch.note</span>
+          <span class="form-status-hint">
+            {profile.contactEndpoint ? 'formspree / live' : 'mailto fallback active'}
+          </span>
+        </div>
+
+        <form
+          class="contact-form"
+          data-contact-form
+          data-endpoint={profile.contactEndpoint}
+          data-fallback-email={profile.email}
+        >
+          <label class="field">
+            <span class="mono">name</span>
+            <input type="text" name="name" required placeholder="Alex from Acme AI" autocomplete="name" />
+          </label>
+
+          <label class="field">
+            <span class="mono">email</span>
+            <input type="email" name="email" required placeholder="alex@company.com" autocomplete="email" />
+          </label>
+
+          <label class="field">
+            <span class="mono">message</span>
+            <textarea
+              name="message"
+              rows="4"
+              required
+              placeholder="Internship role, project idea, or quick question..."
+            ></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn--primary" data-submit-btn>
+              Send note →
+            </button>
+            <span class="form-feedback mono" data-form-feedback role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-colophon mono">
+      <span>&copy; {new Date().getFullYear()} {profile.name} · IIT Kharagpur</span>
+      <span>Built with Astro &amp; vanilla Canvas/SVG · Zero heavy frameworks</span>
+    </div>
+  </div>
+</footer>
+
+<script is:inline>
+  (() => {
+    const copyBtns = document.querySelectorAll('[data-copy-email]');
+    copyBtns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const email = btn.getAttribute('data-copy-email') || '';
+        const original = btn.textContent;
+        try {
+          await navigator.clipboard.writeText(email);
+          btn.textContent = 'Copied ✓';
+          btn.classList.add('is-copied');
+          setTimeout(() => {
+            btn.textContent = original;
+            btn.classList.remove('is-copied');
+          }, 1800);
+        } catch {
+          window.location.href = `mailto:${email}`;
+        }
+      });
+    });
+
+    const form = document.querySelector('[data-contact-form]');
+    if (!form) return;
+    const feedback = form.querySelector('[data-form-feedback]');
+    const submitBtn = form.querySelector('[data-submit-btn]');
+    const endpoint = (form.getAttribute('data-endpoint') || '').trim();
+    const fallbackEmail = form.getAttribute('data-fallback-email') || '';
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = String(data.get('name') || '').trim();
+      const email = String(data.get('email') || '').trim();
+      const message = String(data.get('message') || '').trim();
+
+      if (!endpoint) {
+        const subject = encodeURIComponent(`Portfolio note from ${name}`);
+        const body = encodeURIComponent(`${message}\n\n— ${name} (${email})`);
+        window.location.href = `mailto:${fallbackEmail}?subject=${subject}&body=${body}`;
+        if (feedback) feedback.textContent = 'Opening email client…';
+        return;
+      }
+
+      if (submitBtn) submitBtn.disabled = true;
+      if (feedback) feedback.textContent = 'Sending…';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: data,
+        });
+        if (!res.ok) throw new Error('Request failed');
+        form.reset();
+        if (feedback) feedback.textContent = 'Note sent ✓ Thanks!';
+      } catch {
+        if (feedback) feedback.textContent = 'Could not send — please email directly.';
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
+      }
+    });
+  })();
+</script>
+
+<style>
+  .site-footer {
+    padding-bottom: 2.5rem;
+    background: var(--bg-elev);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem;
+  }
+
+  @media (min-width: 860px) {
+    .footer-grid {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+
+  .footer-lede {
+    margin: 0.95rem 0 1.5rem;
+    color: var(--ink-muted);
+    max-width: 48ch;
+  }
+
+  .direct-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .email-link {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink);
+    text-decoration-color: var(--accent);
+    text-underline-offset: 4px;
+  }
+
+  .email-link:hover {
+    color: var(--accent);
+  }
+
+  .copy-btn {
+    padding: 0.36rem 0.7rem;
+    font-size: 0.72rem;
+  }
+
+  .copy-btn.is-copied {
+    border-color: var(--ok);
+    color: var(--ok);
+    background: var(--ok-soft);
+  }
+
+  .social-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.4rem;
+    font-size: 0.8rem;
+  }
+
+  .social-list a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: color 0.15s var(--ease), border-color 0.15s var(--ease);
+  }
+
+  .social-list a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .form-plate {
+    overflow: hidden;
+  }
+
+  .form-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 1rem;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    border-bottom: 1px solid var(--rule);
+    background: var(--bg);
+  }
+
+  .form-status-hint {
+    color: var(--secondary);
+  }
+
+  .contact-form {
+    padding: 1.15rem 1.1rem 1.25rem;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .field span {
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .field input,
+  .field textarea {
+    width: 100%;
+    padding: 0.58rem 0.7rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.92rem;
+    resize: vertical;
+    transition: border-color 0.15s var(--ease);
+  }
+
+  .field input:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+    padding-top: 0.15rem;
+  }
+
+  .form-feedback {
+    font-size: 0.74rem;
+    color: var(--secondary);
+  }
+
+  .footer-colophon {
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    font-size: 0.72rem;
+    color: var(--ink-faint);
+  }
+</style>

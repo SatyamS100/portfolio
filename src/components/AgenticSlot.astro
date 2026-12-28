@@ -1,0 +1,22 @@
+---
+/**
+ * Reserved Act 4 slot for the future Agentic AI / LLM conversation interface.
+ * Controlled via `profile.features.agenticChat` in `src/data/profile.ts`.
+ * Hidden completely while false so the portfolio ships with zero "coming soon" stubs.
+ */
+import { profile } from '../data/profile';
+---
+
+{profile.features.agenticChat && (
+  <section id="agent" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">
+          <span class="eyebrow-index">§ 04</span> Agentic AI · Live Conversation
+        </span>
+        <h2 class="section-title">Ask my <em>agent.</em></h2>
+      </div>
+      <!-- Mount your interactive LLM chat island here when ready (e.g. Vercel API route /api/chat). -->
+    </div>
+  </section>
+)}

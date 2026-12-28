@@ -1,0 +1,337 @@
+---
+/**
+ * Hand-drafted editorial SVG schematic plates for each project card.
+ * Styled with CSS variables so both Paper Light and Ink Dark modes look native.
+ */
+interface Props {
+  figure: 'musiq' | 'perfios' | 'yoshi' | 'jhumpa' | 'venture' | 'sentiment' | 'interview';
+}
+
+const { figure } = Astro.props;
+---
+
+<div class="fig-frame" aria-hidden="true">
+  {figure === 'musiq' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- Subtle rotated guitar neck / fretboard -->
+      <g transform="rotate(-11 180 95)">
+        <rect x="28" y="64" width="304" height="62" class="f-surface" />
+        {[64, 108, 152, 196, 240, 284].map((x) => (
+          <line x1={x} y1="64" x2={x} y2="126" class="f-line" />
+        ))}
+        {[74, 83, 92, 101, 110, 119].map((y) => (
+          <line x1="28" y1={y} x2="332" y2={y} class="f-thin" />
+        ))}
+        <!-- OBB rotated detection box -->
+        <rect x="103" y="57" width="100" height="76" class="f-bbox" />
+        <circle cx="132" cy="83" r="5" class="f-dot-accent" />
+        <circle cx="174" cy="101" r="5" class="f-dot-sec" />
+        <circle cx="174" cy="110" r="5" class="f-dot-sec" />
+        <text x="107" y="52" class="f-mono-accent">OBB fret_04 · 0.99</text>
+      </g>
+      <!-- Tiny waveform / latency comparison strip -->
+      <polyline
+        points="22,166 44,166 52,150 60,174 68,154 76,170 84,166 130,166"
+        class="f-curve-sec"
+      />
+      <text x="142" y="170" class="f-mono">MFCC/Mel · 10ms (200× vs MERT)</text>
+    </svg>
+  )}
+
+  {figure === 'perfios' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- ROC curve axes -->
+      <line x1="48" y1="26" x2="48" y2="148" class="f-line" />
+      <line x1="48" y1="148" x2="210" y2="148" class="f-line" />
+      <line x1="48" y1="148" x2="210" y2="26" class="f-dash" />
+      <path d="M 48 148 Q 52 34, 210 28" class="f-curve-accent" />
+      <text x="128" y="168" text-anchor="middle" class="f-mono">FPR · FNR=2.5%</text>
+      <text x="100" y="64" class="f-mono-accent">AUC 0.997</text>
+
+      <!-- Mini SHAP horizontal bars -->
+      <g transform="translate(232, 34)">
+        <text x="0" y="0" class="f-mono">SHAP DRIVERS</text>
+        <rect x="0" y="14" width="96" height="10" class="f-bar-accent" />
+        <text x="0" y="34" class="f-mono-sm">nach_bounce_cnt</text>
+        <rect x="0" y="46" width="72" height="10" class="f-bar-sec" />
+        <text x="0" y="66" class="f-mono-sm">payday_loan_flag</text>
+        <rect x="0" y="78" width="54" height="10" class="f-bar-ink" />
+        <text x="0" y="98" class="f-mono-sm">min_balance_ratio</text>
+        <text x="0" y="120" class="f-mono-sm">KS-Stat: 0.955</text>
+      </g>
+    </svg>
+  )}
+
+  {figure === 'yoshi' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- Vertical reel frame + Grad-CAM grid -->
+      <rect x="38" y="24" width="84" height="142" class="f-surface" />
+      {[0, 1, 2, 3].map((r) =>
+        [0, 1, 2].map((c) => {
+          const hot = (r === 1 && c === 1) || (r === 2 && c === 1) || (r === 1 && c === 2);
+          const warm = r === 0 && c === 1;
+          return (
+            <rect
+              x={44 + c * 24}
+              y={32 + r * 31}
+              width="22"
+              height="29"
+              class={hot ? 'f-heat-hot' : warm ? 'f-heat-warm' : 'f-heat-cold'}
+            />
+          );
+        })
+      )}
+      <text x="80" y="180" text-anchor="middle" class="f-mono-sm">Grad-CAM · R² 0.89</text>
+
+      <!-- Multimodal fusion arrows + ROI bars -->
+      <g transform="translate(148, 34)">
+        <rect x="0" y="0" width="90" height="26" class="f-surface" />
+        <text x="45" y="17" text-anchor="middle" class="f-mono-sm">EfficientNetV2</text>
+        <rect x="0" y="42" width="90" height="26" class="f-surface" />
+        <text x="45" y="59" text-anchor="middle" class="f-mono-sm">YOLO Motion</text>
+        <rect x="0" y="84" width="90" height="26" class="f-surface" />
+        <text x="45" y="101" text-anchor="middle" class="f-mono-sm">WhisperX Audio</text>
+
+        <line x1="90" y1="13" x2="118" y2="55" class="f-line" />
+        <line x1="90" y1="55" x2="118" y2="55" class="f-line" />
+        <line x1="90" y1="97" x2="118" y2="55" class="f-line" />
+
+        <rect x="118" y="34" width="66" height="42" class="f-bbox" />
+        <text x="151" y="52" text-anchor="middle" class="f-mono-accent">ROI #1</text>
+        <text x="151" y="66" text-anchor="middle" class="f-mono-sm">motion</text>
+      </g>
+    </svg>
+  )}
+
+  {figure === 'jhumpa' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- Abstract facial oval + YOLOv7 localization boxes -->
+      <ellipse cx="122" cy="94" rx="46" ry="60" class="f-surface" />
+      <path d="M 98 84 Q 106 79, 114 84" class="f-thin" />
+      <path d="M 130 84 Q 138 79, 146 84" class="f-thin" />
+      <path d="M 122 88 L 119 104 L 126 105" class="f-thin" />
+      <path d="M 108 122 Q 122 130, 136 122" class="f-thin" />
+
+      <rect x="92" y="96" width="18" height="18" class="f-bbox" />
+      <rect x="135" y="101" width="15" height="15" class="f-bbox" />
+      <rect x="113" y="61" width="16" height="14" class="f-bbox-sec" />
+
+      <text x="58" y="30" class="f-mono-accent">YOLOv7 · mAP@0.5 0.30</text>
+      <g transform="translate(204, 42)">
+        <rect x="0" y="0" width="128" height="44" class="f-surface" />
+        <text x="10" y="18" class="f-mono-sm">SKIN TYPE (3 CLS)</text>
+        <text x="10" y="34" class="f-mono-accent">91.89% test acc.</text>
+
+        <rect x="0" y="58" width="128" height="44" class="f-surface" />
+        <text x="10" y="76" class="f-mono-sm">DISEASE (10 CLS)</text>
+        <text x="10" y="92" class="f-mono">85.0% test acc.</text>
+      </g>
+    </svg>
+  )}
+
+  {figure === 'venture' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- 8-agent fan-out DAG -->
+      <rect x="20" y="78" width="52" height="32" class="f-surface" />
+      <text x="46" y="98" text-anchor="middle" class="f-mono-sm">PROMPT</text>
+
+      {[30, 62, 94, 126, 158].map((y, idx) => (
+        <>
+          <line x1="72" y1="94" x2="112" y2={y} class="f-thin" />
+          <rect x="112" y={y - 10} width="54" height="20" class={idx === 2 ? 'f-bbox' : 'f-surface'} />
+          <text x="139" y={y + 3} text-anchor="middle" class="f-mono-sm">agent_{idx + 1}</text>
+          <line x1="166" y1={y} x2="210" y2="94" class="f-thin" />
+        </>
+      ))}
+
+      <line x1="210" y1="24" x2="210" y2="164" class="f-dash-accent" />
+      <text x="210" y="18" text-anchor="middle" class="f-mono-accent">BARRIER</text>
+
+      <rect x="228" y="48" width="110" height="36" class="f-surface" />
+      <text x="283" y="64" text-anchor="middle" class="f-mono-sm">ChromaDB RAG</text>
+      <text x="283" y="77" text-anchor="middle" class="f-mono-sm">128 docs · 7d TTL</text>
+
+      <rect x="228" y="102" width="110" height="36" class="f-surface" />
+      <text x="283" y="118" text-anchor="middle" class="f-mono-sm">51-field JSON</text>
+      <text x="283" y="131" text-anchor="middle" class="f-mono-accent">0.25 RPS limiter</text>
+    </svg>
+  )}
+
+  {figure === 'sentiment' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- Velocity spike chart -->
+      <line x1="36" y1="30" x2="36" y2="138" class="f-line" />
+      <line x1="36" y1="138" x2="332" y2="138" class="f-line" />
+      <polyline
+        points="36,120 72,112 108,118 144,96 172,42 194,108 228,88 264,58 298,74 330,66"
+        class="f-curve-accent"
+      />
+      <polyline
+        points="36,126 72,124 108,122 144,116 172,112 194,106 228,104 264,86 298,92 330,84"
+        class="f-curve-sec"
+      />
+      <rect x="156" y="28" width="32" height="28" class="f-bbox" />
+      <text x="194" y="42" class="f-mono-accent">irony filtered</text>
+
+      <text x="36" y="164" class="f-mono">API −68% · Runtime 66s → 33s (50%)</text>
+      <text x="36" y="179" class="f-mono-sm">Reddit + StockTwits → ThreadPoolExecutor</text>
+    </svg>
+  )}
+
+  {figure === 'interview' && (
+    <svg viewBox="0 0 360 190" class="fig-svg">
+      <!-- 5-stage pipeline -->
+      {[
+        { label: '01 CV', sub: '10 Qs', x: 18 },
+        { label: '02 ASR', sub: 'WhisperX', x: 86 },
+        { label: '03 FACE', sub: 'DeepFace', x: 154 },
+        { label: '04 JSON', sub: 'tuples', x: 222 },
+        { label: '05 UI', sub: 'Docker', x: 290 },
+      ].map((s, i) => (
+        <g>
+          <rect
+            x={s.x}
+            y="62"
+            width="54"
+            height="58"
+            class={i === 3 ? 'f-bbox' : 'f-surface'}
+          />
+          <text x={s.x + 27} y="88" text-anchor="middle" class={i === 3 ? 'f-mono-accent' : 'f-mono'}>
+            {s.label}
+          </text>
+          <text x={s.x + 27} y="106" text-anchor="middle" class="f-mono-sm">
+            {s.sub}
+          </text>
+          {i < 4 && <line x1={s.x + 54} y1="91" x2={s.x + 68} y2="91" class="f-line" />}
+        </g>
+      ))}
+      <text x="180" y="156" text-anchor="middle" class="f-mono-sm">
+        (question, answer_transcript, emotion_vec) → verdict
+      </text>
+    </svg>
+  )}
+</div>
+
+<style>
+  .fig-frame {
+    width: 100%;
+    background: var(--bg);
+    padding: 0.35rem;
+  }
+
+  .fig-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .f-surface {
+    fill: var(--bg-card);
+    stroke: var(--rule-strong);
+    stroke-width: 1.1;
+  }
+
+  .f-line {
+    stroke: var(--ink-faint);
+    stroke-width: 1.1;
+    fill: none;
+  }
+
+  .f-thin {
+    stroke: var(--rule-strong);
+    stroke-width: 0.85;
+    fill: none;
+  }
+
+  .f-dash {
+    stroke: var(--ink-faint);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+    fill: none;
+  }
+
+  .f-dash-accent {
+    stroke: var(--accent);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 3;
+    fill: none;
+  }
+
+  .f-bbox {
+    fill: var(--accent-soft);
+    stroke: var(--accent);
+    stroke-width: 1.35;
+  }
+
+  .f-bbox-sec {
+    fill: var(--secondary-soft);
+    stroke: var(--secondary);
+    stroke-width: 1.25;
+  }
+
+  .f-curve-accent {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .f-curve-sec {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 1.5;
+  }
+
+  .f-dot-accent {
+    fill: var(--accent);
+  }
+
+  .f-dot-sec {
+    fill: var(--secondary);
+  }
+
+  .f-bar-accent {
+    fill: var(--accent);
+  }
+
+  .f-bar-sec {
+    fill: var(--secondary);
+  }
+
+  .f-bar-ink {
+    fill: var(--ink-faint);
+  }
+
+  .f-heat-hot {
+    fill: var(--accent);
+    opacity: 0.68;
+  }
+
+  .f-heat-warm {
+    fill: var(--accent);
+    opacity: 0.3;
+  }
+
+  .f-heat-cold {
+    fill: var(--secondary);
+    opacity: 0.14;
+  }
+
+  .f-mono {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: var(--ink-muted);
+  }
+
+  .f-mono-sm {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    fill: var(--ink-faint);
+  }
+
+  .f-mono-accent {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    fill: var(--accent);
+  }
+</style>
