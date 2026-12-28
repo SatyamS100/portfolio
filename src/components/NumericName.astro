@@ -1,0 +1,173 @@
+---
+/**
+ * Numeric-to-name reveal animation:
+ * Digits converge and decode cleanly into "Satyam Subham Sahoo" with zero layout shift.
+ */
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+const lines = name.split(' ');
+const firstLine = lines.slice(0, 2).join(' ');
+const secondLine = lines.slice(2).join(' ');
+---
+
+<h1
+  class="hero-name serif numeric-name"
+  data-numeric-name
+  data-full-lines={JSON.stringify([firstLine, secondLine].filter(Boolean))}
+  aria-label={name}
+  title="Hover or click to replay decode"
+>
+  <span class="nn-line" aria-hidden="true">{firstLine}</span>
+  {secondLine && <span class="nn-line" aria-hidden="true">{secondLine}</span>}
+</h1>
+
+<script is:inline>
+  (() => {
+    const heading = document.querySelector('[data-numeric-name]');
+    if (!heading) return;
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lineTexts = JSON.parse(heading.getAttribute('data-full-lines') || '[]');
+    const DIGITS = '0123456789';
+
+    if (reduced || !lineTexts.length) return;
+
+    let rafId = 0;
+    let isRunning = false;
+
+    // Build stable per-character spans so line wraps & heights never shift
+    function buildSpans() {
+      heading.innerHTML = '';
+      const chars = [];
+      lineTexts.forEach((line) => {
+        const lineEl = document.createElement('span');
+        lineEl.className = 'nn-line';
+        lineEl.setAttribute('aria-hidden', 'true');
+        for (const ch of line) {
+          const span = document.createElement('span');
+          if (ch === ' ') {
+            span.className = 'nn-space';
+            span.innerHTML = '&nbsp;';
+            lineEl.appendChild(span);
+          } else {
+            span.className = 'nn-char';
+            span.textContent = ch;
+            span.dataset.target = ch;
+            chars.push(span);
+            lineEl.appendChild(span);
+          }
+        }
+        heading.appendChild(lineEl);
+      });
+      return chars;
+    }
+
+    const spans = buildSpans();
+
+    function play() {
+      if (isRunning) return;
+      isRunning = true;
+      cancelAnimationFrame(rafId);
+
+      // Assign each character a staggered convergence delay + random starting offset
+      const meta = spans.map((el, i) => {
+        const angle = (Math.random() - 0.5) * 2;
+        const dx = (Math.random() - 0.5) * 44;
+        const dy = angle * 26;
+        const lockAt = 340 + i * 52 + Math.random() * 140;
+        el.classList.add('is-scrambling');
+        el.classList.remove('is-locked');
+        el.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+        el.textContent = DIGITS[Math.floor(Math.random() * DIGITS.length)];
+        return { el, dx, dy, lockAt, lastTick: 0 };
+      });
+
+      const start = performance.now();
+
+      function frame(now) {
+        const elapsed = now - start;
+        let activeCount = 0;
+
+        for (const item of meta) {
+          if (elapsed >= item.lockAt) {
+            if (!item.el.classList.contains('is-locked')) {
+              item.el.textContent = item.el.dataset.target || '';
+              item.el.style.transform = 'translate(0px, 0px)';
+              item.el.classList.remove('is-scrambling');
+              item.el.classList.add('is-locked');
+            }
+          } else {
+            activeCount++;
+            // Smooth ease-out drift toward final resting position as digits cycle
+            const t = Math.min(1, elapsed / item.lockAt);
+            const ease = 1 - Math.pow(1 - t, 3);
+            const curX = item.dx * (1 - ease);
+            const curY = item.dy * (1 - ease);
+            item.el.style.transform = `translate(${curX.toFixed(1)}px, ${curY.toFixed(1)}px)`;
+
+            if (now - item.lastTick > 48) {
+              item.el.textContent = DIGITS[Math.floor(Math.random() * DIGITS.length)];
+              item.lastTick = now;
+            }
+          }
+        }
+
+        if (activeCount > 0) {
+          rafId = requestAnimationFrame(frame);
+        } else {
+          isRunning = false;
+        }
+      }
+
+      rafId = requestAnimationFrame(frame);
+    }
+
+    // Play immediately on load, replay nicely on click
+    play();
+    heading.addEventListener('click', play);
+  })();
+</script>
+
+<style>
+  .numeric-name {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  :global(.nn-line) {
+    display: block;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 520px) {
+    :global(.nn-line) {
+      white-space: normal;
+    }
+  }
+
+  :global(.nn-char) {
+    display: inline-block;
+    will-change: transform, color;
+    transition: color 0.18s var(--ease);
+  }
+
+  :global(.nn-space) {
+    display: inline-block;
+    width: 0.24em;
+  }
+
+  :global(.nn-char.is-scrambling) {
+    font-family: var(--font-mono);
+    color: var(--accent);
+    font-size: 0.88em;
+    min-width: 0.62em;
+    text-align: center;
+  }
+
+  :global(.nn-char.is-locked) {
+    color: var(--ink);
+  }
+</style>

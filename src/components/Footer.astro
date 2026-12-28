@@ -9,9 +9,9 @@ import { profile } from '../data/profile';
         <span class="eyebrow">Contact</span>
         <h2 class="section-title">Let&rsquo;s build something <em>measurable.</em></h2>
         <p class="footer-lede">
-          I&rsquo;m actively looking for ML, Computer Vision, and AI Engineering internships.
-          If you&rsquo;re hiring or want to talk about real-time perception, low-latency inference,
-          or card magic—reach out directly.
+          If you&rsquo;re hiring, I&rsquo;d love to explore the opportunity. And if there&rsquo;s a
+          specific skill you&rsquo;re looking for that you didn&rsquo;t spot here, just let me know, and I&rsquo;ll
+          try my best to learn it and add it to my skill set.
         </p>
 
         <div class="direct-row">
@@ -52,13 +52,6 @@ import { profile } from '../data/profile';
       </div>
 
       <div class="plate form-plate">
-        <div class="form-head mono">
-          <span>dispatch.note</span>
-          <span class="form-status-hint">
-            {profile.contactEndpoint ? 'formspree / live' : 'mailto fallback active'}
-          </span>
-        </div>
-
         <form
           class="contact-form"
           data-contact-form
@@ -93,11 +86,6 @@ import { profile } from '../data/profile';
           </div>
         </form>
       </div>
-    </div>
-
-    <div class="footer-colophon mono">
-      <span>&copy; {new Date().getFullYear()} {profile.name} · IIT Kharagpur</span>
-      <span>Built with Astro &amp; vanilla Canvas/SVG · Zero heavy frameworks</span>
     </div>
   </div>
 </footer>
@@ -168,7 +156,12 @@ import { profile } from '../data/profile';
 <style>
   .site-footer {
     padding-bottom: 2.5rem;
-    background: var(--bg-elev);
+    background-color: var(--bg-elev);
+    background-image:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: -1px -1px;
   }
 
   .footer-grid {

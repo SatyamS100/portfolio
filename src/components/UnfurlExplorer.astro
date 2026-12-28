@@ -25,7 +25,7 @@ function formatLogDate(d: Date) {
 const logBranch: TreeNode = {
   id: 'lab-log',
   label: 'Lab Log',
-  kicker: 'RNN · sequence',
+  kicker: 'LangGraph · loop',
   summary: 'Dated notes on what I am building & trying.',
   accent: 'warn',
   children: logEntries.map((entry) => ({
@@ -33,6 +33,7 @@ const logBranch: TreeNode = {
     label: entry.data.title,
     kicker: `${entry.data.status} · ${formatLogDate(entry.data.date)}`,
     summary: entry.data.summary,
+    hover: entry.data.summary,
     accent: entry.data.status === 'building' ? 'warn' : entry.data.status === 'shipped' ? 'primary' : 'secondary',
     detail: {
       badge: `${entry.data.status}${entry.data.tag ? ` · ${entry.data.tag}` : ''}`,
@@ -153,9 +154,7 @@ const serializedTree = JSON.stringify(hydratedTree);
       col.innerHTML = `
         <button type="button" class="exp-root-card" data-select-depth="0">
           <span class="exp-root-dot" aria-hidden="true"></span>
-          <span class="exp-root-kicker mono">${escapeHtml(tree.kicker)}</span>
           <span class="exp-root-title serif">${escapeHtml(tree.label)}</span>
-          <span class="exp-root-sub">${escapeHtml(tree.summary)}</span>
         </button>
       `;
       col.querySelector('[data-select-depth="0"]')?.addEventListener('click', () => {
@@ -171,11 +170,6 @@ const serializedTree = JSON.stringify(hydratedTree);
       col.className = 'exp-col exp-col--nodes exp-col-enter';
       col.setAttribute('data-col-key', `children:${node.id}`);
 
-      const label = document.createElement('div');
-      label.className = 'exp-col-label mono';
-      label.textContent = depth === 0 ? 'choose a path' : node.label.toLowerCase();
-      col.appendChild(label);
-
       (node.children || []).forEach((child) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -183,20 +177,25 @@ const serializedTree = JSON.stringify(hydratedTree);
         btn.className = `exp-node exp-node--${accentClass(child.accent)}${isSel ? ' is-selected' : ''}`;
         btn.setAttribute('data-node-id', child.id);
         btn.setAttribute('data-connect-target', '1');
+        const tipHtml = child.hover
+          ? `<span class="exp-node-tip" role="tooltip">${escapeHtml(child.hover)}</span>`
+          : '';
         btn.innerHTML = `
-          <span class="exp-node-top mono">
-            <span>${escapeHtml(child.kicker)}</span>
+          <span class="exp-node-row">
+            <span class="exp-node-title serif">${escapeHtml(child.label)}</span>
             <span class="exp-arrow" aria-hidden="true">${isSel ? '●' : '→'}</span>
           </span>
-          <span class="exp-node-title serif">${escapeHtml(child.label)}</span>
-          <span class="exp-node-summary">${escapeHtml(child.summary)}</span>
+          ${tipHtml}
         `;
         btn.addEventListener('click', () => {
-          // Clicking an already-selected branch keeps it open without blinking;
-          // clicking a sibling smoothly swaps only downstream columns.
           const currentDepthIdx = depth + 1;
           if (path[currentDepthIdx] === child.id && path.length === currentDepthIdx + 1) return;
-          path = [...path.slice(0, currentDepthIdx), child.id];
+          // One-click cascade: opening Career immediately unfurls Internships too
+          if (child.id === 'career') {
+            path = [...path.slice(0, currentDepthIdx), 'career', 'internships'];
+          } else {
+            path = [...path.slice(0, currentDepthIdx), child.id];
+          }
           syncTree(true);
         });
         col.appendChild(btn);
@@ -216,8 +215,14 @@ const serializedTree = JSON.stringify(hydratedTree);
       const metricHtml = d.metric
         ? `<div class="detail-metric"><strong class="serif">${escapeHtml(d.metric)}</strong><span class="mono">${escapeHtml(d.metricLabel || '')}</span></div>`
         : '';
-      const linkHtml = d.linkUrl
-        ? `<a href="${escapeHtml(d.linkUrl)}" class="btn btn--primary detail-cta" ${d.linkUrl.endsWith('.pdf') ? 'target="_blank" rel="noopener"' : ''}>${escapeHtml(d.linkLabel || 'Open →')}</a>`
+      const primaryLink = d.linkUrl
+        ? `<a href="${escapeHtml(d.linkUrl)}" class="btn btn--primary detail-cta" ${d.linkUrl.startsWith('http') || d.linkUrl.endsWith('.pdf') ? 'target="_blank" rel="noopener"' : ''}>${escapeHtml(d.linkLabel || 'Open →')}</a>`
+        : '';
+      const secondaryLink = d.secondaryLinkUrl
+        ? `<a href="${escapeHtml(d.secondaryLinkUrl)}" class="btn btn--primary detail-cta" ${d.secondaryLinkUrl.startsWith('http') || d.secondaryLinkUrl.endsWith('.pdf') ? 'target="_blank" rel="noopener"' : ''}>${escapeHtml(d.secondaryLinkLabel || 'Open ↗')}</a>`
+        : '';
+      const linkHtml = primaryLink || secondaryLink
+        ? `<div class="detail-ctas">${primaryLink}${secondaryLink}</div>`
         : '';
 
       col.innerHTML = `
@@ -490,14 +495,14 @@ const serializedTree = JSON.stringify(hydratedTree);
   .exp-viewport {
     position: relative;
     overflow-x: auto;
-    overflow-y: hidden;
-    padding: 2.1rem 1.65rem 2.3rem;
+    overflow-y: visible;
+    padding: 4.1rem 1.65rem 3.2rem;
     background:
       linear-gradient(to right, var(--grid) 1px, transparent 1px),
       linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
       var(--bg);
     background-size: 36px 36px;
-    min-height: 360px;
+    min-height: 330px;
     scrollbar-width: thin;
   }
 
@@ -657,15 +662,59 @@ const serializedTree = JSON.stringify(hydratedTree);
   }
 
   :global(.exp-node) {
+    position: relative;
     text-align: left;
-    display: grid;
-    gap: 0.25rem;
-    padding: 0.9rem 1rem;
+    display: flex;
+    align-items: center;
+    padding: 0.92rem 1.05rem;
     border-radius: var(--radius);
     border: 1px solid var(--rule-strong);
     background: var(--bg-card);
     cursor: pointer;
     transition: border-color 0.16s var(--ease), transform 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+
+  :global(.exp-node:hover),
+  :global(.exp-node:focus-visible) {
+    z-index: 30;
+  }
+
+  :global(.exp-node-tip) {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 9px);
+    transform: translateX(-50%) translateY(4px);
+    width: 245px;
+    padding: 0.56rem 0.72rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--accent-fill);
+    background: var(--bg-card);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.74rem;
+    font-weight: 400;
+    line-height: 1.42;
+    text-align: left;
+    white-space: normal;
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    box-shadow: var(--shadow-md);
+    transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+  }
+
+  :global(.exp-node:hover .exp-node-tip),
+  :global(.exp-node:focus-visible .exp-node-tip) {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  :global(.exp-node-row) {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   :global(.exp-node:hover) {
@@ -779,8 +828,14 @@ const serializedTree = JSON.stringify(hydratedTree);
     gap: 0.3rem;
   }
 
-  :global(.detail-cta) {
+  :global(.detail-ctas) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
     margin-top: 0.35rem;
+  }
+
+  :global(.detail-cta) {
     width: fit-content;
   }
 

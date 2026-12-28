@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import NumericName from '../components/NumericName.astro';
 import GreetingCharacter from '../components/GreetingCharacter.astro';
 import UnfurlExplorer from '../components/UnfurlExplorer.astro';
 import AgenticSlot from '../components/AgenticSlot.astro';
@@ -12,33 +13,52 @@ import { profile } from '../data/profile';
     <div class="container">
       <div class="hero-grid">
         <div class="hero-copy">
-          <div class="hero-top-meta">
-            <span class="tag tag--ok">
-              <span class="rule-dot" aria-hidden="true"></span>
-              {profile.availability}
-            </span>
-          </div>
+          <NumericName name={profile.name} />
 
-          <h1 class="hero-name serif">
-            {profile.name}
-          </h1>
+          <div class="hero-bio">
+            <p>
+              I am a 4th year student at
+              <span class="bio-term" tabindex="0">
+                IIT Kharagpur
+                <span class="bio-tip" role="tooltip">
+                  <strong class="mono">IIT Kharagpur · Est. 1951</strong>
+                  India&rsquo;s first IIT, born inside the historic Hijli Detention Camp. Known for its 2,100-acre campus, intense engineering culture, and generations of builders and researchers worldwide.
+                </span>
+              </span>,
+              in
+              <span class="bio-term" tabindex="0">
+                Industrial and Systems Engineering
+                <span class="bio-tip" role="tooltip">
+                  <strong class="mono">Industrial &amp; Systems Engg.</strong>
+                  The science of making complex systems work smarter, combining optimization, operations research, probability &amp; statistics, simulation, economics, and decision-making under constraints.
+                </span>
+              </span>,
+              with a
+              <span class="bio-term" tabindex="0">
+                minor in Computer Science
+                <span class="bio-tip" role="tooltip">
+                  <strong class="mono">Minor Degree Track</strong>
+                  An extra credential earned on top of your main degree by completing a focused set of core courses &amp; labs (algorithms, data structures, systems, AI) while maintaining strong academic standing.
+                </span>
+              </span>.
+            </p>
 
-          <p class="hero-role mono">
-            {profile.headline} · IIT Kharagpur (2028) · Co-Founder @ MusiQ
-          </p>
+            <p>
+              I am interested in AI/ML. I have tried different domains like computer vision,
+              Agentic AI, and quant, and constantly push myself to improve in this field.
+            </p>
 
-          <p class="hero-summary">
-            {profile.introSummary}
-          </p>
-
-          <div class="hero-cta-row">
-            <a href="#explore" class="btn btn--primary">Start exploring ↓</a>
-            <a href={profile.resumeUrl} class="btn" target="_blank" rel="noopener">
-              Resume PDF ↗
-            </a>
-            <a href={`mailto:${profile.email}`} class="btn btn--ghost">
-              Email me
-            </a>
+            <p>
+              My aspiration is to become a great engineer and start my own startup; for that,
+              I am building
+              <span class="bio-term" tabindex="0">
+                MusiQ
+                <span class="bio-tip" role="tooltip">
+                  <strong class="mono">MusiQ · In Development</strong>
+                  An AI tutor for teaching musical instruments like a real instructor. It watches your fingers and listens to the sound you produce to guide you in real time.
+                </span>
+              </span>.
+            </p>
           </div>
 
           <div class="hero-links mono">
@@ -47,17 +67,9 @@ import { profile } from '../data/profile';
             <a href={profile.links.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a>
             <span aria-hidden="true">/</span>
             <a href={profile.links.codeforces} target="_blank" rel="noopener">Codeforces ↗</a>
-            <span class="loc">{profile.location}</span>
+            <span aria-hidden="true">/</span>
+            <a href={`mailto:${profile.email}`}>Email ↗</a>
           </div>
-
-          <dl class="hero-metrics" aria-label="Headline metrics">
-            {profile.quickMetrics.map((m) => (
-              <div class="hm-item">
-                <dt class="serif">{m.value}</dt>
-                <dd class="mono">{m.label}</dd>
-              </div>
-            ))}
-          </dl>
         </div>
 
         <div class="hero-visual">
@@ -65,14 +77,6 @@ import { profile } from '../data/profile';
         </div>
       </div>
     </div>
-
-    <a href="#explore" class="scroll-conduit" aria-label="Scroll to explore">
-      <svg viewBox="0 0 24 64" class="conduit-svg" aria-hidden="true">
-        <line x1="12" y1="0" x2="12" y2="56" class="conduit-base" />
-        <line x1="12" y1="0" x2="12" y2="56" class="conduit-flow" />
-        <circle cx="12" cy="56" r="4" class="conduit-dot" />
-      </svg>
-    </a>
   </section>
 
   <!-- UNIFIED EXPLORE (Nodes + CNN Career + MLP Hobbies + Random Forest Credentials + RNN Lab Log) -->
@@ -92,8 +96,8 @@ import { profile } from '../data/profile';
 <style>
   .hero {
     position: relative;
-    padding-block: clamp(2.25rem, 5vw, 3.75rem) 0;
-    overflow: hidden;
+    padding-block: clamp(2.5rem, 5.5vw, 4.25rem) clamp(2rem, 4vw, 3rem);
+    overflow: visible;
   }
 
   .hero-grid {
@@ -105,37 +109,92 @@ import { profile } from '../data/profile';
 
   @media (min-width: 920px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
       gap: 3rem;
     }
   }
 
-  .hero-top-meta {
-    margin-bottom: 0.9rem;
-  }
-
-  .hero-name {
+  :global(.hero-name) {
     margin: 0;
     font-size: clamp(2.5rem, 5.8vw, 4.1rem);
     font-weight: 700;
-    line-height: 1.02;
+    line-height: 1.04;
     letter-spacing: -0.035em;
     color: var(--ink);
   }
 
-  .hero-role {
-    margin: 0.85rem 0 0;
-    font-size: 0.84rem;
-    color: var(--accent);
-    font-weight: 500;
+  .hero-bio {
+    margin: 1.2rem 0 1.6rem;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 58ch;
   }
 
-  .hero-summary {
-    margin: 1.05rem 0 1.45rem;
-    font-size: 1.01rem;
-    line-height: 1.65;
+  .hero-bio p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.66;
     color: var(--ink-muted);
-    max-width: 54ch;
+  }
+
+  /* Interactive highlighted bio terms with crisp hover/focus popovers */
+  .bio-term {
+    position: relative;
+    display: inline;
+    color: var(--ink);
+    font-weight: 500;
+    border-bottom: 1.5px solid var(--accent-fill);
+    background: var(--accent-soft);
+    padding: 0.02em 0.22em;
+    border-radius: 3px;
+    cursor: help;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+
+  .bio-term:hover,
+  .bio-term:focus-visible {
+    background: var(--accent-fill);
+    color: var(--accent-ink);
+    outline: none;
+  }
+
+  .bio-tip {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 10px);
+    transform: translateX(-50%) translateY(-6px);
+    width: min(300px, 80vw);
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius);
+    background: var(--bg-card);
+    border: 1px solid var(--accent-fill);
+    box-shadow: var(--shadow-md);
+    color: var(--ink-muted);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    z-index: 60;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
+  }
+
+  .bio-tip strong {
+    display: block;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.3rem;
+  }
+
+  .bio-term:hover .bio-tip,
+  .bio-term:focus-visible .bio-tip {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
   }
 
   .hero-cta-row {
@@ -166,77 +225,9 @@ import { profile } from '../data/profile';
     border-bottom-color: var(--accent);
   }
 
-  .hero-links .loc {
-    flex-basis: 100%;
-    margin-top: 0.15rem;
-    color: var(--ink-faint);
-  }
-
-  .hero-metrics {
-    margin: 1.65rem 0 0;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.9rem 1.25rem;
-  }
-
-  @media (min-width: 560px) {
-    .hero-metrics {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .hm-item {
-    margin: 0;
-  }
-
-  .hm-item dt {
-    font-size: 1.45rem;
-    font-weight: 700;
-    color: var(--ink);
-    line-height: 1.1;
-  }
-
-  .hm-item dd {
-    margin: 0.18rem 0 0;
-    font-size: 0.68rem;
-    color: var(--ink-faint);
-  }
-
-  .scroll-conduit {
-    display: flex;
-    justify-content: center;
-    margin-top: 1.5rem;
-    text-decoration: none;
-  }
-
-  .conduit-svg {
-    width: 24px;
-    height: 64px;
-    overflow: visible;
-  }
-
-  .conduit-base {
-    stroke: var(--rule-strong);
-    stroke-width: 1.8;
-  }
-
-  .conduit-flow {
-    stroke: var(--accent-fill);
-    stroke-width: 2.2;
-    stroke-dasharray: 8 14;
-    animation: flow-line 1.2s linear infinite;
-  }
-
-  .conduit-dot {
-    fill: var(--accent-fill);
-    animation: dot-pulse 1.8s ease-in-out infinite;
-  }
-
   .explore-section {
-    padding-top: clamp(1.25rem, 3vw, 2rem);
-    border-top: 0;
+    padding-top: clamp(1.5rem, 3.2vw, 2.5rem);
+    border-top: 1px solid var(--rule);
   }
 
   .explore-heading {

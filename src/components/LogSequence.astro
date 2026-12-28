@@ -1,109 +1,194 @@
 ---
 /**
- * Lab Log branch RNN / Sequential hidden-state visualization:
- * Each dated Markdown entry flows into the next like h(t-1) -> h(t) -> h(t+1).
+ * Lab Log branch — LangGraph-style interactive state graph.
+ * Groups Markdown notes (`src/content/log/*.md`) by workflow state
+ * (experiment / reading / building / shipped) with a live iterate loop.
  */
 import { getCollection } from 'astro:content';
 
 const entries = (await getCollection('log')).sort(
-  (a, b) => a.data.date.getTime() - b.data.date.getTime()
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
 );
 
 function fmt(d: Date) {
   return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
 }
 
-const latest = entries[entries.length - 1];
+const serializedEntries = JSON.stringify(
+  entries.map((e) => ({
+    id: e.id,
+    title: e.data.title,
+    status: e.data.status,
+    tag: e.data.tag || 'note',
+    date: fmt(e.data.date),
+    summary: e.data.summary,
+    href: `/log#${e.id}`,
+  }))
+);
+
+const counts = {
+  experiment: entries.filter((e) => e.data.status === 'experiment').length,
+  building: entries.filter((e) => e.data.status === 'building').length,
+  shipped: entries.filter((e) => e.data.status === 'shipped').length,
+  reading: entries.filter((e) => e.data.status === 'reading').length,
+};
+
+const defaultState = counts.building > 0 ? 'building' : entries[0]?.data.status || 'shipped';
 ---
 
-<div class="rnn-panel" data-rnn>
-  <div class="rnn-head mono">
-    <span>RNN · sequential field notes h(t−1) → h(t)</span>
-    <a href="/log" class="rnn-archive-link">full archive ({entries.length}) →</a>
+<div class="lg-panel" data-lg data-default-state={defaultState} data-entries={serializedEntries}>
+  <div class="lg-head mono">
+    <span>LangGraph · current life loop</span>
+    <a href="/log" class="lg-archive">full log ({entries.length}) →</a>
   </div>
 
-  <div class="rnn-chain" role="group" aria-label="Chronological log states">
-    {entries.map((entry, idx) => (
-      <div class="rnn-step">
-        <button
-          type="button"
-          class:list={['rnn-node', { 'is-active': idx === entries.length - 1 }]}
-          data-rnn-node={entry.id}
-          data-rnn-title={entry.data.title}
-          data-rnn-status={entry.data.status}
-          data-rnn-date={fmt(entry.data.date)}
-          data-rnn-tag={entry.data.tag || 'note'}
-          data-rnn-summary={entry.data.summary}
-          data-rnn-href={`/log#${entry.id}`}
-        >
-          <span class="rnn-h mono">h({idx}) · {entry.data.status}</span>
-          <strong class="serif">{entry.data.title}</strong>
-          <span class="rnn-date mono">{fmt(entry.data.date)}</span>
-        </button>
-        {idx < entries.length - 1 && (
-          <span class="rnn-arrow mono" aria-hidden="true">→</span>
-        )}
-      </div>
-    ))}
+  <div class="lg-canvas-wrap">
+    <svg viewBox="0 0 760 220" class="lg-svg" aria-label="Interactive LangGraph workflow for Lab Log">
+      <!-- Feedback loop: shipped -> experiment / building -->
+      <path
+        d="M 596 138 C 596 198, 224 198, 224 138"
+        class="lg-loop-edge"
+      />
+      <path
+        d="M 596 138 C 596 198, 224 198, 224 138"
+        class="lg-loop-flow"
+      />
+      <text x="410" y="198" text-anchor="middle" class="lg-edge-label">iterate_loop</text>
+
+      <!-- Main forward edges -->
+      <path d="M 102 108 L 164 108" class="lg-edge is-hot" data-lg-edge="start" />
+      <path d="M 284 108 L 350 108" class="lg-edge" data-lg-edge="exp-bld" />
+      <path d="M 470 108 L 536 108" class="lg-edge" data-lg-edge="bld-shp" />
+      <path d="M 656 108 L 692 108" class="lg-edge" data-lg-edge="end" />
+
+      <!-- Optional reading detour -->
+      <path d="M 224 80 C 224 38, 410 38, 410 80" class="lg-edge lg-edge--dash" data-lg-edge="read-arc" />
+      <g class="lg-node-pill" data-lg-node="reading" tabindex="0" role="button" aria-label={`reading (${counts.reading})`}>
+        <rect x="275" y="18" width="110" height="32" rx="16" class="lg-pill-bg" />
+        <text x="330" y="38" text-anchor="middle" class="lg-pill-text">
+          reading ({counts.reading})
+        </text>
+      </g>
+
+      <!-- __start__ -->
+      <g class="lg-terminal">
+        <rect x="20" y="90" width="82" height="36" rx="18" class="lg-term-bg" />
+        <text x="61" y="112" text-anchor="middle" class="lg-term-text">__start__</text>
+      </g>
+
+      <!-- experiment node -->
+      <g class="lg-node-pill" data-lg-node="experiment" tabindex="0" role="button" aria-label={`experiment (${counts.experiment})`}>
+        <rect x="164" y="80" width="120" height="56" rx="10" class="lg-box-bg" />
+        <text x="224" y="104" text-anchor="middle" class="lg-box-title">experiment</text>
+        <text x="224" y="122" text-anchor="middle" class="lg-box-sub">{counts.experiment} note{counts.experiment === 1 ? '' : 's'}</text>
+      </g>
+
+      <!-- building node -->
+      <g class="lg-node-pill" data-lg-node="building" tabindex="0" role="button" aria-label={`building (${counts.building})`}>
+        <rect x="350" y="80" width="120" height="56" rx="10" class="lg-box-bg" />
+        <text x="410" y="104" text-anchor="middle" class="lg-box-title">building</text>
+        <text x="410" y="122" text-anchor="middle" class="lg-box-sub">{counts.building} note{counts.building === 1 ? '' : 's'}</text>
+      </g>
+
+      <!-- shipped node -->
+      <g class="lg-node-pill" data-lg-node="shipped" tabindex="0" role="button" aria-label={`shipped (${counts.shipped})`}>
+        <rect x="536" y="80" width="120" height="56" rx="10" class="lg-box-bg" />
+        <text x="596" y="104" text-anchor="middle" class="lg-box-title">shipped</text>
+        <text x="596" y="122" text-anchor="middle" class="lg-box-sub">{counts.shipped} note{counts.shipped === 1 ? '' : 's'}</text>
+      </g>
+
+      <!-- __end__ -->
+      <g class="lg-terminal">
+        <rect x="692" y="90" width="56" height="36" rx="18" class="lg-term-bg" />
+        <text x="720" y="112" text-anchor="middle" class="lg-term-text">end</text>
+      </g>
+    </svg>
   </div>
 
-  {latest && (
-    <div class="rnn-detail">
-      <div>
-        <div class="rnn-meta mono">
-          <span class="tag tag--accent" data-rnn-d-status>{latest.data.status}</span>
-          <span data-rnn-d-tag>{latest.data.tag || 'note'}</span>
-          <span data-rnn-d-date>{fmt(latest.data.date)}</span>
-        </div>
-        <h3 class="serif" data-rnn-d-title>{latest.data.title}</h3>
-        <p data-rnn-d-summary>{latest.data.summary}</p>
-      </div>
-      <a href={`/log#${latest.id}`} class="btn btn--primary" data-rnn-d-link>
-        Read full note →
-      </a>
-    </div>
-  )}
+  <!-- Live state inspector showing matching log entries -->
+  <div class="lg-inspector" data-lg-inspector></div>
 </div>
 
 <script is:inline>
   (() => {
-    const root = document.querySelector('[data-rnn]');
+    const root = document.querySelector('[data-lg]');
     if (!root) return;
-    const nodes = [...root.querySelectorAll('[data-rnn-node]')];
-    const st = root.querySelector('[data-rnn-d-status]');
-    const tg = root.querySelector('[data-rnn-d-tag]');
-    const dt = root.querySelector('[data-rnn-d-date]');
-    const ti = root.querySelector('[data-rnn-d-title]');
-    const su = root.querySelector('[data-rnn-d-summary]');
-    const lk = root.querySelector('[data-rnn-d-link]');
 
-    nodes.forEach((n) => {
-      n.addEventListener('click', () => {
-        nodes.forEach((x) => x.classList.remove('is-active'));
-        n.classList.add('is-active');
-        if (st) st.textContent = n.getAttribute('data-rnn-status') || '';
-        if (tg) tg.textContent = n.getAttribute('data-rnn-tag') || '';
-        if (dt) dt.textContent = n.getAttribute('data-rnn-date') || '';
-        if (ti) ti.textContent = n.getAttribute('data-rnn-title') || '';
-        if (su) su.textContent = n.getAttribute('data-rnn-summary') || '';
-        if (lk) lk.setAttribute('href', n.getAttribute('data-rnn-href') || '/log');
+    const entries = JSON.parse(root.getAttribute('data-entries') || '[]');
+    const defaultState = root.getAttribute('data-default-state') || 'building';
+    const nodeEls = [...root.querySelectorAll('[data-lg-node]')];
+    const inspector = root.querySelector('[data-lg-inspector]');
+    if (!inspector) return;
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function selectState(state) {
+      nodeEls.forEach((el) => {
+        el.classList.toggle('is-active', el.getAttribute('data-lg-node') === state);
+      });
+
+      const matches = entries.filter((e) => e.status === state);
+      if (!matches.length) {
+        inspector.innerHTML = `
+          <div class="lg-empty mono">
+            state["${escapeHtml(state)}"] is empty right now — add a <code>status: "${escapeHtml(state)}"</code> note inside <code>src/content/log/</code>.
+          </div>
+        `;
+        return;
+      }
+
+      inspector.innerHTML = matches
+        .map(
+          (m) => `
+            <a href="${escapeHtml(m.href)}" class="lg-card">
+              <div class="lg-card-meta mono">
+                <span class="tag tag--accent">${escapeHtml(m.status)}</span>
+                <span>${escapeHtml(m.tag)}</span>
+                <span class="lg-date">${escapeHtml(m.date)}</span>
+              </div>
+              <strong class="serif">${escapeHtml(m.title)}</strong>
+              <p>${escapeHtml(m.summary)}</p>
+              <span class="lg-read mono">Read note →</span>
+            </a>
+          `
+        )
+        .join('');
+    }
+
+    nodeEls.forEach((el) => {
+      const state = el.getAttribute('data-lg-node') || 'building';
+      el.addEventListener('click', () => selectState(state));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectState(state);
+        }
       });
     });
+
+    selectState(defaultState);
   })();
 </script>
 
 <style>
-  .rnn-panel {
+  .lg-panel {
     background: var(--bg-card);
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius);
     overflow: hidden;
   }
 
-  .rnn-head {
+  .lg-head {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
     padding: 0.6rem 1rem;
     background: var(--bg-elev);
@@ -112,106 +197,187 @@ const latest = entries[entries.length - 1];
     color: var(--ink-faint);
   }
 
-  .rnn-archive-link {
+  .lg-archive {
     color: var(--accent);
     text-decoration: none;
   }
 
-  .rnn-chain {
-    display: flex;
-    align-items: stretch;
-    gap: 0.65rem;
+  .lg-canvas-wrap {
     overflow-x: auto;
-    padding: 1.15rem;
+    padding: 0.85rem 1rem 0.45rem;
+    background:
+      linear-gradient(to right, var(--grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid) 1px, transparent 1px),
+      var(--bg);
+    background-size: 28px 28px;
   }
 
-  .rnn-step {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-    flex: 1 0 215px;
-  }
-
-  .rnn-node {
+  .lg-svg {
     width: 100%;
-    height: 100%;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 0.35rem;
-    padding: 0.85rem 0.9rem;
+    min-width: 620px;
+    height: auto;
+    display: block;
+  }
+
+  .lg-edge {
+    fill: none;
+    stroke: var(--rule-strong);
+    stroke-width: 1.8;
+  }
+
+  .lg-edge--dash {
+    stroke-dasharray: 4 5;
+  }
+
+  .lg-edge.is-hot {
+    stroke: var(--accent);
+  }
+
+  .lg-loop-edge {
+    fill: none;
+    stroke: var(--rule-strong);
+    stroke-width: 1.6;
+  }
+
+  .lg-loop-flow {
+    fill: none;
+    stroke: var(--accent-fill);
+    stroke-width: 2;
+    stroke-dasharray: 8 18;
+    animation: flow-line 1.35s linear infinite;
+    opacity: 0.75;
+  }
+
+  .lg-edge-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--ink-faint);
+  }
+
+  .lg-term-bg {
+    fill: var(--bg-elev);
+    stroke: var(--rule-strong);
+    stroke-width: 1.4;
+  }
+
+  .lg-term-text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--ink-muted);
+  }
+
+  .lg-node-pill {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .lg-box-bg,
+  .lg-pill-bg {
+    fill: var(--bg-card);
+    stroke: var(--rule-strong);
+    stroke-width: 1.5;
+    transition: stroke 0.16s var(--ease), fill 0.16s var(--ease);
+  }
+
+  .lg-node-pill:hover .lg-box-bg,
+  .lg-node-pill:hover .lg-pill-bg {
+    stroke: var(--ink);
+  }
+
+  .lg-node-pill.is-active .lg-box-bg,
+  .lg-node-pill.is-active .lg-pill-bg {
+    stroke: var(--accent-fill);
+    stroke-width: 2;
+    fill: var(--accent-soft);
+  }
+
+  .lg-box-title {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    fill: var(--ink);
+  }
+
+  .lg-node-pill.is-active .lg-box-title,
+  .lg-node-pill.is-active .lg-pill-text {
+    fill: var(--accent);
+  }
+
+  .lg-box-sub {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    fill: var(--ink-faint);
+  }
+
+  .lg-pill-text {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    fill: var(--ink-muted);
+  }
+
+  /* State Inspector */
+  .lg-inspector {
+    border-top: 1px solid var(--rule);
+    padding: 1rem 1.15rem;
+    background: var(--bg-card);
+    display: grid;
+    gap: 0.7rem;
+  }
+
+  :global(.lg-card) {
+    text-decoration: none;
+    color: inherit;
+    padding: 0.85rem 1rem;
     border: 1px solid var(--rule-strong);
     border-radius: var(--radius-sm);
     background: var(--bg);
-    cursor: pointer;
-    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+    display: grid;
+    gap: 0.3rem;
+    transition: border-color 0.16s var(--ease);
   }
 
-  .rnn-node:hover {
-    border-color: var(--ink);
-  }
-
-  .rnn-node.is-active {
+  :global(.lg-card:hover) {
     border-color: var(--accent-fill);
-    background: var(--accent-soft);
   }
 
-  .rnn-h {
-    font-size: 0.64rem;
-    color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  .rnn-node strong {
-    font-size: 0.98rem;
-    line-height: 1.25;
-    color: var(--ink);
-  }
-
-  .rnn-date {
-    margin-top: auto;
-    font-size: 0.64rem;
-    color: var(--ink-faint);
-  }
-
-  .rnn-arrow {
-    color: var(--accent);
-    font-weight: 700;
-    flex-shrink: 0;
-  }
-
-  .rnn-detail {
-    border-top: 1px solid var(--rule);
-    padding: 1rem 1.15rem;
-    background: var(--bg);
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-  }
-
-  .rnn-meta {
+  :global(.lg-card-meta) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.55rem;
     font-size: 0.68rem;
     color: var(--ink-faint);
-    margin-bottom: 0.35rem;
   }
 
-  .rnn-detail h3 {
-    margin: 0;
-    font-size: 1.22rem;
+  :global(.lg-date) {
+    margin-left: auto;
+  }
+
+  :global(.lg-card strong) {
+    font-size: 1.05rem;
     color: var(--ink);
   }
 
-  .rnn-detail p {
-    margin: 0.25rem 0 0;
-    font-size: 0.88rem;
+  :global(.lg-card p) {
+    margin: 0;
+    font-size: 0.86rem;
     color: var(--ink-muted);
-    max-width: 62ch;
+    line-height: 1.5;
+  }
+
+  :global(.lg-read) {
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-top: 0.15rem;
+  }
+
+  :global(.lg-empty) {
+    font-size: 0.78rem;
+    color: var(--ink-faint);
+    padding: 0.5rem 0.25rem;
+  }
+
+  :global(.lg-empty code) {
+    color: var(--accent);
   }
 </style>

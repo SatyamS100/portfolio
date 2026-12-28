@@ -50,7 +50,7 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
           HIDDEN · THINKING (4)
         </text>
         <text x={X_COL.output} y="24" text-anchor="middle" class="nn-layer-title">
-          OUTPUT · HOBBIES (8)
+          OUTPUT · HOBBIES (7)
         </text>
 
         <!-- Edges -->
@@ -96,9 +96,11 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
                 data-node-tag={node.tag}
                 data-node-layer={node.layer}
                 data-node-note={node.note}
+                data-node-url={node.linkUrl || ''}
+                data-node-link-label={node.linkLabel || ''}
                 tabindex="0"
                 role="button"
-                aria-label={`${node.label}: ${node.note}`}
+                aria-label={`${node.label}: ${node.note.replace(/<[^>]+>/g, '')}`}
               >
                 <circle cx={pos.x} cy={pos.y} r={r + 8} class="nn-hit" />
                 <circle cx={pos.x} cy={pos.y} r={r} class="nn-circle" />
@@ -120,7 +122,7 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
 
     <div class="plate-caption">
       <span>ReLU / tanh</span>
-      <span>16 nodes · 26 weighted edges</span>
+      <span>15 nodes · 24 weighted edges</span>
     </div>
   </div>
 
@@ -131,22 +133,17 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
       <span data-note-layer class="note-layer">layer: {defaultNode.layer}</span>
     </div>
     <h3 class="note-title serif" data-note-title>{defaultNode.label}</h3>
-    <p class="note-body" data-note-body>{defaultNode.note}</p>
-
-    <div class="note-divider"></div>
-
-    <p class="note-list-head mono">quick jump · hobbies</p>
-    <div class="hobby-chips">
-      {outputs.map((n) => (
-        <button
-          type="button"
-          class:list={['hobby-chip mono', { 'is-active': n.id === defaultNode.id }]}
-          data-nn-chip={n.id}
-        >
-          {n.label}
-        </button>
-      ))}
-    </div>
+    <p class="note-body" data-note-body set:html={defaultNode.note}></p>
+    <a
+      href={defaultNode.linkUrl || '#'}
+      class="btn btn--primary note-link"
+      data-note-link
+      target="_blank"
+      rel="noopener"
+      hidden={!defaultNode.linkUrl}
+    >
+      {defaultNode.linkLabel || 'Visit ↗'}
+    </a>
   </aside>
 </div>
 
@@ -164,6 +161,7 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
     const layerEl = root.querySelector('[data-note-layer]');
     const titleEl = root.querySelector('[data-note-title]');
     const bodyEl = root.querySelector('[data-note-body]');
+    const linkEl = root.querySelector('[data-note-link]');
 
     let lockedId = 'magic';
 
@@ -231,7 +229,18 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
         if (tagEl) tagEl.textContent = el.getAttribute('data-node-tag') || '';
         if (layerEl) layerEl.textContent = `layer: ${el.getAttribute('data-node-layer') || ''}`;
         if (titleEl) titleEl.textContent = el.getAttribute('data-node-label') || '';
-        if (bodyEl) bodyEl.textContent = el.getAttribute('data-node-note') || '';
+        if (bodyEl) bodyEl.innerHTML = el.getAttribute('data-node-note') || '';
+        if (linkEl) {
+          const url = el.getAttribute('data-node-url') || '';
+          const lbl = el.getAttribute('data-node-link-label') || 'Visit ↗';
+          if (url) {
+            linkEl.setAttribute('href', url);
+            linkEl.textContent = lbl;
+            linkEl.hidden = false;
+          } else {
+            linkEl.hidden = true;
+          }
+        }
       }
     }
 
@@ -486,8 +495,28 @@ const defaultNode = neuralNodes.find((n) => n.id === 'magic') || neuralNodes[0];
   .note-body {
     margin: 0;
     font-size: 0.94rem;
-    line-height: 1.62;
+    line-height: 1.66;
     color: var(--ink-muted);
+  }
+
+  .note-body :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .note-body :global(em) {
+    color: var(--accent);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  .note-link {
+    width: fit-content;
+    margin-top: 0.25rem;
+  }
+
+  .note-link[hidden] {
+    display: none;
   }
 
   .note-divider {

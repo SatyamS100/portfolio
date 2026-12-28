@@ -1,111 +1,149 @@
 ---
 /**
  * Custom lightweight animated character greeting Satyam's visitors.
- * Pure inline SVG + CSS keyframes (zero Lottie/WebGL bloat).
+ * Pure inline SVG + CSS keyframes (zero external libraries).
  */
 ---
 
 <div class="greeter" data-greeter>
-  <!-- Speech bubble -->
-  <div class="speech-bubble" role="status" aria-live="polite">
-    <span class="speech-tag mono">live · intro</span>
-    <p class="speech-text" data-speech-text>
-      Hi, I&rsquo;m <strong>Satyam</strong> &mdash; welcome to my portfolio.
+  <!-- Bold, high-contrast speech bubble with playful ML pun -->
+  <div class="speech-bubble" role="status">
+    <p class="speech-text">Hi, I&rsquo;m <strong>Satyam</strong>.</p>
+    <p class="speech-pun">
+      Scroll down to know me <span class="pun-em">deeply</span>&mdash;through <span class="pun-em">deep learning</span>.
     </p>
-    <span class="speech-sub mono" data-speech-sub>scroll down &amp; click a branch to unfurl ↓</span>
     <span class="bubble-tail" aria-hidden="true"></span>
   </div>
 
-  <!-- Minimalist animated character -->
-  <div class="char-stage" title="Click Satyam to wave again" data-char-wave tabindex="0" role="button" aria-label="Replay wave greeting">
+  <!-- Improved animated character with full styled hair -->
+  <div
+    class="char-stage"
+    title="Click to wave"
+    data-char-wave
+    tabindex="0"
+    role="button"
+    aria-label="Replay wave greeting"
+  >
     <svg viewBox="0 0 260 280" class="char-svg" aria-hidden="true">
       <!-- Subtle soft floor shadow -->
-      <ellipse cx="132" cy="258" rx="68" ry="11" class="c-shadow" />
+      <ellipse cx="132" cy="259" rx="64" ry="9" class="c-shadow" />
 
-      <!-- Floating accent rings / geometry behind him (kinetic depth) -->
+      <!-- Minimal orbit ring -->
       <g class="c-orbit">
-        <circle cx="132" cy="128" r="96" class="c-ring" />
-        <circle cx="222" cy="96" r="5" class="c-orb c-orb--accent" />
-        <circle cx="44" cy="162" r="4" class="c-orb c-orb--sec" />
-        <rect x="206" y="176" width="8" height="8" rx="2" class="c-orb c-orb--warn" transform="rotate(18 210 180)" />
+        <circle cx="132" cy="130" r="98" class="c-ring" />
+        <circle cx="224" cy="96" r="4.5" class="c-orb c-orb--accent" />
+        <circle cx="42" cy="166" r="3.5" class="c-orb c-orb--sec" />
       </g>
 
-      <!-- Character body group (gentle idle float/breathing) -->
+      <!-- Character body group (gentle breathing) -->
       <g class="c-body">
         <!-- Legs -->
-        <rect x="104" y="206" width="20" height="44" rx="9" class="c-pants" />
-        <rect x="138" y="206" width="20" height="44" rx="9" class="c-pants" />
+        <rect x="106" y="206" width="19" height="44" rx="8" class="c-pants" />
+        <rect x="139" y="206" width="19" height="44" rx="8" class="c-pants" />
         <!-- Sneakers -->
-        <path d="M 96 246 Q 96 238, 108 238 L 122 238 Q 126 238, 126 246 L 126 252 L 96 252 Z" class="c-shoe" />
-        <path d="M 136 246 Q 136 238, 148 238 L 164 238 Q 170 238, 170 246 L 170 252 L 136 252 Z" class="c-shoe" />
+        <path d="M 98 247 Q 98 239, 110 239 L 122 239 Q 127 239, 127 247 L 127 253 L 98 253 Z" class="c-shoe" />
+        <path d="M 137 247 Q 137 239, 149 239 L 164 239 Q 170 239, 170 247 L 170 253 L 137 253 Z" class="c-shoe" />
+        <line x1="99" y1="249" x2="126" y2="249" class="c-sole" />
+        <line x1="138" y1="249" x2="169" y2="249" class="c-sole" />
 
-        <!-- Left arm (relaxed, holding small notebook/cube hint) -->
+        <!-- Left arm holding notebook -->
         <g class="c-arm-left">
-          <path d="M 92 142 C 74 156, 70 176, 80 192" class="c-sleeve" />
-          <circle cx="81" cy="195" r="8" class="c-skin" />
-          <!-- Mini laptop / notebook tuck -->
-          <rect x="64" y="182" width="26" height="20" rx="3" transform="rotate(-14 77 192)" class="c-note" />
-          <line x1="69" y1="190" x2="83" y2="186" class="c-note-line" />
+          <path d="M 92 142 C 74 156, 70 176, 81 193" class="c-sleeve" />
+          <circle cx="82" cy="196" r="8" class="c-skin" />
+          <rect x="64" y="183" width="27" height="20" rx="3" transform="rotate(-14 77 193)" class="c-note" />
+          <line x1="69" y1="190" x2="84" y2="186" class="c-note-line" />
         </g>
 
         <!-- Waving Right Arm -->
         <g class="c-arm-wave">
-          <path d="M 170 142 C 192 134, 206 116, 206 94" class="c-sleeve" />
-          <!-- Hand -->
-          <circle cx="206" cy="90" r="9.5" class="c-skin" />
-          <path d="M 199 84 L 195 74 M 205 81 L 204 70 M 211 82 L 213 72 M 215 86 L 220 79" class="c-fingers" />
-          <!-- Wave motion lines -->
-          <path d="M 222 68 Q 229 76, 226 85" class="c-wave-arc" />
-          <path d="M 229 63 Q 238 74, 234 86" class="c-wave-arc c-wave-arc--2" />
+          <path d="M 171 142 C 194 134, 207 115, 207 93" class="c-sleeve" />
+          <circle cx="207" cy="89" r="9.5" class="c-skin" />
+          <path d="M 200 83 L 196 73 M 206 80 L 205 69 M 212 81 L 214 71 M 216 85 L 221 78" class="c-fingers" />
+          <path d="M 223 67 Q 230 75, 227 84" class="c-wave-arc" />
+          <path d="M 230 62 Q 239 73, 235 85" class="c-wave-arc c-wave-arc--2" />
         </g>
 
         <!-- Hoodie / Torso -->
         <path
-          d="M 90 142 Q 92 126, 114 126 L 150 126 Q 172 126, 174 142 L 169 212 Q 168 218, 160 218 L 104 218 Q 96 218, 95 212 Z"
+          d="M 90 144 Q 92 126, 114 126 L 150 126 Q 172 126, 174 144 L 169 212 Q 168 218, 160 218 L 104 218 Q 96 218, 95 212 Z"
           class="c-hoodie"
         />
-        <!-- Collar & drawstrings -->
-        <path d="M 116 126 Q 132 140, 148 126" class="c-collar" />
-        <line x1="124" y1="136" x2="122" y2="162" class="c-cord" />
-        <line x1="140" y1="136" x2="142" y2="162" class="c-cord" />
-        <!-- Minimal geometric logo badge on hoodie -->
-        <text x="150" y="164" class="c-badge">f(x)</text>
+        <!-- Kangaroo pocket -->
+        <path d="M 110 186 Q 132 183, 154 186 L 157 205 Q 132 208, 107 205 Z" class="c-pocket" />
+        <!-- Collar & hood curve -->
+        <path d="M 112 126 Q 132 144, 152 126" class="c-collar" />
+        <line x1="124" y1="138" x2="122" y2="162" class="c-cord" />
+        <line x1="140" y1="138" x2="142" y2="162" class="c-cord" />
+        <circle cx="122" cy="164" r="2.2" class="c-cord-tip" />
+        <circle cx="142" cy="164" r="2.2" class="c-cord-tip" />
 
         <!-- Neck -->
-        <rect x="122" y="110" width="20" height="20" rx="6" class="c-skin" />
+        <rect x="122" y="109" width="20" height="22" rx="6" class="c-skin" />
+        <path d="M 122 114 Q 132 122, 142 114" class="c-neck-shadow" />
 
-        <!-- Head group (subtle tilt) -->
+        <!-- Head group -->
         <g class="c-head">
-          <!-- Ears -->
-          <circle cx="96" cy="84" r="7" class="c-skin" />
-          <circle cx="168" cy="84" r="7" class="c-skin" />
-
-          <!-- Head shape -->
-          <rect x="98" y="42" width="68" height="74" rx="32" class="c-skin" />
-
-          <!-- Styled dark hair -->
+          <!-- Back hair volume (behind ears so hair reads full from every angle) -->
           <path
-            d="M 96 76 C 92 42, 114 28, 134 30 C 154 32, 172 44, 168 74 C 164 56, 152 50, 138 50 C 122 50, 110 56, 96 76 Z"
-            class="c-hair"
+            d="M 90 82 C 85 52, 99 24, 132 24 C 165 24, 179 52, 174 82 L 170 90 L 94 90 Z"
+            class="c-hair-base"
           />
-          <path d="M 102 62 Q 124 44, 152 52" class="c-hair-shine" />
 
-          <!-- Eyes (animated blink) -->
+          <!-- Ears -->
+          <circle cx="96" cy="84" r="7.5" class="c-skin" />
+          <circle cx="168" cy="84" r="7.5" class="c-skin" />
+
+          <!-- Face -->
+          <rect x="98" y="42" width="68" height="75" rx="33" class="c-skin" />
+
+          <!-- Sideburns -->
+          <path d="M 98 70 L 103 70 L 102 88 L 97 84 Z" class="c-hair-base" />
+          <path d="M 166 70 L 161 70 L 162 88 L 167 84 Z" class="c-hair-base" />
+
+          <!-- Full textured front hair / styled swoop -->
+          <path
+            d="M 95 72 C 91 46, 108 26, 136 27 C 162 28, 175 45, 169 72
+               C 165 62, 159 56, 151 55
+               C 146 61, 137 64, 128 60
+               C 122 63, 114 64, 108 59
+               C 103 63, 98 67, 95 72 Z"
+            class="c-hair-front"
+          />
+          <!-- Top volume tuft -->
+          <path
+            d="M 106 38 C 118 22, 146 21, 158 36 C 146 31, 122 31, 106 38 Z"
+            class="c-hair-tuft"
+          />
+          <!-- Crisp hair texture highlights (makes hair unmistakable on dark backgrounds) -->
+          <path d="M 105 52 Q 124 38, 150 42" class="c-hair-shine" />
+          <path d="M 114 42 Q 134 33, 156 46" class="c-hair-shine c-hair-shine--soft" />
+
+          <!-- Eyebrows -->
+          <path d="M 110 70 Q 118 66, 125 69" class="c-brow" />
+          <path d="M 139 69 Q 146 66, 154 70" class="c-brow" />
+
+          <!-- Eyes (blinking) -->
           <g class="c-eyes">
-            <ellipse cx="118" cy="82" rx="3.8" ry="4.4" class="c-eye" />
-            <ellipse cx="146" cy="82" rx="3.8" ry="4.4" class="c-eye" />
+            <ellipse cx="118" cy="82" rx="3.7" ry="4.3" class="c-eye" />
+            <ellipse cx="146" cy="82" rx="3.7" ry="4.3" class="c-eye" />
+            <circle cx="119.2" cy="80.6" r="1.2" class="c-eye-glint" />
+            <circle cx="147.2" cy="80.6" r="1.2" class="c-eye-glint" />
           </g>
 
           <!-- Clean modern glasses -->
           <rect x="107" y="73" width="22" height="17" rx="5" class="c-glass" />
           <rect x="135" y="73" width="22" height="17" rx="5" class="c-glass" />
           <line x1="129" y1="81" x2="135" y2="81" class="c-glass-bridge" />
+          <line x1="99" y1="79" x2="107" y2="80" class="c-glass-bridge" />
+          <line x1="157" y1="80" x2="165" y2="79" class="c-glass-bridge" />
+
+          <!-- Nose hint -->
+          <path d="M 132 86 L 130 92 Q 132 94, 135 92" class="c-nose" />
 
           <!-- Warm smile -->
-          <path d="M 121 98 Q 132 108, 143 98" class="c-smile" />
-          <!-- Subtle cheek blush -->
-          <ellipse cx="110" cy="94" rx="4.5" ry="2.6" class="c-blush" />
-          <ellipse cx="154" cy="94" rx="4.5" ry="2.6" class="c-blush" />
+          <path d="M 121 100 Q 132 109, 143 100" class="c-smile" />
+          <ellipse cx="110" cy="95" rx="4.5" ry="2.5" class="c-blush" />
+          <ellipse cx="154" cy="95" rx="4.5" ry="2.5" class="c-blush" />
         </g>
       </g>
     </svg>
@@ -116,35 +154,12 @@
   (() => {
     const root = document.querySelector('[data-greeter]');
     if (!root) return;
-    const textEl = root.querySelector('[data-speech-text]');
-    const subEl = root.querySelector('[data-speech-sub]');
     const charBtn = root.querySelector('[data-char-wave]');
-
-    const greetings = [
-      {
-        html: 'Hi, I&rsquo;m <strong>Satyam</strong> &mdash; welcome to my portfolio.',
-        sub: 'click any branch below to unfurl ↓',
-      },
-      {
-        html: 'I build <strong>ML, CV &amp; low-latency AI</strong> systems at IIT KGP.',
-        sub: 'try clicking Career → Internships below →',
-      },
-      {
-        html: 'Off the clock: <strong>card magic, cubing, chess &amp; Matiks.</strong>',
-        sub: 'follow the line down to explore everything ↓',
-      },
-    ];
-
-    let idx = 0;
 
     function triggerWave() {
       root.classList.remove('is-waving-boost');
-      // Force reflow to restart wave
       void root.offsetWidth;
       root.classList.add('is-waving-boost');
-      idx = (idx + 1) % greetings.length;
-      if (textEl) textEl.innerHTML = greetings[idx].html;
-      if (subEl) subEl.innerHTML = greetings[idx].sub;
     }
 
     if (charBtn) {
@@ -169,21 +184,21 @@
 
   .speech-bubble {
     position: relative;
-    max-width: 340px;
-    padding: 0.9rem 1.1rem;
-    border-radius: 16px;
+    max-width: 315px;
+    padding: 0.9rem 1.25rem;
+    border-radius: 12px;
     background: var(--bg-card);
-    border: 1px solid var(--rule-strong);
-    box-shadow: var(--shadow-md);
+    border: 1.5px solid var(--accent-fill);
+    box-shadow: var(--shadow-active);
     margin-bottom: 0.65rem;
-    text-align: left;
-    animation: bubble-in 0.65s var(--ease) both;
+    text-align: center;
+    animation: bubble-in 0.55s var(--ease) both;
   }
 
   @keyframes bubble-in {
     from {
       opacity: 0;
-      transform: translateY(10px) scale(0.95);
+      transform: translateY(8px) scale(0.96);
     }
     to {
       opacity: 1;
@@ -191,44 +206,42 @@
     }
   }
 
-  .speech-tag {
-    display: inline-block;
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 0.25rem;
-  }
-
   .speech-text {
     margin: 0;
     font-family: var(--font-serif);
-    font-size: 1.08rem;
-    line-height: 1.32;
+    font-size: 1.22rem;
+    font-weight: 700;
+    line-height: 1.2;
     color: var(--ink);
   }
 
-  .speech-text :global(strong) {
+  .speech-text strong {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: 700;
   }
 
-  .speech-sub {
-    display: block;
-    margin-top: 0.4rem;
-    font-size: 0.66rem;
-    color: var(--ink-faint);
+  .speech-pun {
+    margin: 0.38rem 0 0;
+    font-size: 0.94rem;
+    font-weight: 500;
+    line-height: 1.42;
+    color: var(--ink);
+  }
+
+  .pun-em {
+    color: var(--accent);
+    font-weight: 700;
   }
 
   .bubble-tail {
     position: absolute;
-    bottom: -8px;
+    bottom: -7px;
     left: 50%;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     background: var(--bg-card);
-    border-right: 1px solid var(--rule-strong);
-    border-bottom: 1px solid var(--rule-strong);
+    border-right: 1.5px solid var(--accent-fill);
+    border-bottom: 1.5px solid var(--accent-fill);
     transform: translateX(-50%) rotate(45deg);
   }
 
@@ -250,8 +263,8 @@
   }
 
   .c-shadow {
-    fill: var(--rule);
-    transform-origin: 132px 258px;
+    fill: var(--rule-strong);
+    transform-origin: 132px 259px;
     animation: shadow-breathe 3.6s ease-in-out infinite;
   }
 
@@ -260,13 +273,12 @@
     stroke: var(--rule-strong);
     stroke-width: 1.2;
     stroke-dasharray: 6 8;
-    transform-origin: 132px 128px;
-    animation: ring-spin 28s linear infinite;
+    transform-origin: 132px 130px;
+    animation: ring-spin 30s linear infinite;
   }
 
   .c-orb--accent { fill: var(--accent-fill); }
-  .c-orb--sec { fill: var(--ink); }
-  .c-orb--warn { fill: var(--ink-faint); }
+  .c-orb--sec { fill: var(--ink-muted); }
 
   .c-body {
     transform-origin: 132px 250px;
@@ -277,6 +289,12 @@
     fill: #1A1A1A;
     stroke: #C6FF00;
     stroke-width: 1.5;
+  }
+
+  .c-pocket {
+    fill: #141414;
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1;
   }
 
   .c-sleeve {
@@ -299,10 +317,7 @@
     stroke-linecap: round;
   }
 
-  .c-badge {
-    font-family: var(--font-mono);
-    font-size: 9px;
-    font-weight: 700;
+  .c-cord-tip {
     fill: #C6FF00;
   }
 
@@ -310,37 +325,72 @@
     fill: #2B2B2B;
   }
 
-  [data-theme='light'] .c-pants {
-    fill: #333333;
-  }
-
   .c-shoe {
     fill: #F5F5F5;
     stroke: #111111;
-    stroke-width: 2;
+    stroke-width: 1.8;
+  }
+
+  .c-sole {
+    stroke: #C6FF00;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
 
   .c-skin {
     fill: #E6B89C;
   }
 
-  .c-hair {
-    fill: #141414;
+  .c-neck-shadow {
+    fill: none;
+    stroke: rgba(124, 45, 18, 0.22);
+    stroke-width: 3;
+    stroke-linecap: round;
   }
 
-  [data-theme='dark'] .c-hair {
-    fill: #050505;
+  /* Rich visible dark hair in BOTH dark and light modes */
+  .c-hair-base {
+    fill: #26262A;
+    stroke: #3F3F46;
+    stroke-width: 1;
+  }
+
+  .c-hair-front {
+    fill: #2D2D32;
+    stroke: #4A4A52;
+    stroke-width: 0.9;
+  }
+
+  .c-hair-tuft {
+    fill: #35353B;
   }
 
   .c-hair-shine {
     fill: none;
-    stroke: rgba(255, 255, 255, 0.14);
+    stroke: rgba(255, 255, 255, 0.28);
     stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .c-hair-shine--soft {
+    stroke: rgba(255, 255, 255, 0.14);
+    stroke-width: 1.6;
+  }
+
+  .c-brow {
+    fill: none;
+    stroke: #26262A;
+    stroke-width: 2.4;
     stroke-linecap: round;
   }
 
   .c-eye {
     fill: #111111;
+  }
+
+  .c-eye-glint {
+    fill: #FFFFFF;
+    opacity: 0.85;
   }
 
   .c-eyes {
@@ -349,7 +399,7 @@
   }
 
   .c-glass {
-    fill: rgba(255, 255, 255, 0.14);
+    fill: rgba(255, 255, 255, 0.12);
     stroke: #111111;
     stroke-width: 2.2;
   }
@@ -357,6 +407,14 @@
   .c-glass-bridge {
     stroke: #111111;
     stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+
+  .c-nose {
+    fill: none;
+    stroke: rgba(124, 45, 18, 0.55);
+    stroke-width: 1.6;
+    stroke-linecap: round;
   }
 
   .c-smile {
@@ -403,7 +461,7 @@
   }
 
   .c-arm-wave {
-    transform-origin: 170px 142px;
+    transform-origin: 171px 142px;
     animation: hand-wave 2.6s ease-in-out infinite;
   }
 
@@ -442,12 +500,12 @@
 
   @keyframes head-bob {
     0%, 100% { transform: rotate(0deg); }
-    50% { transform: rotate(1.6deg); }
+    50% { transform: rotate(1.5deg); }
   }
 
   @keyframes shadow-breathe {
-    0%, 100% { transform: scaleX(1); opacity: 0.9; }
-    50% { transform: scaleX(0.93); opacity: 0.6; }
+    0%, 100% { transform: scaleX(1); opacity: 0.85; }
+    50% { transform: scaleX(0.93); opacity: 0.55; }
   }
 
   @keyframes eye-blink {

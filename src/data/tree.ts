@@ -9,6 +9,8 @@ export interface TreeDetail {
   tags?: string[];
   linkUrl?: string;
   linkLabel?: string;
+  secondaryLinkUrl?: string;
+  secondaryLinkLabel?: string;
   action?: 'scroll-neural' | 'scroll-log';
 }
 
@@ -17,6 +19,7 @@ export interface TreeNode {
   label: string;
   kicker: string;
   summary: string;
+  hover?: string;
   accent?: 'primary' | 'secondary' | 'warn';
   children?: TreeNode[];
   detail?: TreeDetail;
@@ -47,6 +50,7 @@ export const portfolioTree: TreeNode = {
               label: 'Perfios',
               kicker: 'Jan – Apr 2026 · Fintech',
               summary: 'IFRS-9 default modeling · 0.997 ROC-AUC',
+              hover: 'Predict loan defaults with behavioral NLP & explainable IFRS-9 risk.',
               accent: 'primary',
               detail: {
                 badge: 'Data Science Intern',
@@ -70,6 +74,7 @@ export const portfolioTree: TreeNode = {
               label: 'Yoshi Studio',
               kicker: 'Jul – Nov 2025 · Media',
               summary: 'Multimodal engagement · 0.89 R²',
+              hover: 'Score posts & Reels engagement without follower-count bias.',
               accent: 'secondary',
               detail: {
                 badge: 'ML Intern',
@@ -93,6 +98,7 @@ export const portfolioTree: TreeNode = {
               label: 'Jhumpa Cosmetics',
               kicker: 'Jul – Aug 2025 · BeautyTech',
               summary: 'Real-time skin CV · 91.89% acc.',
+              hover: 'Classify skin diseases/types & localize pimples in real time.',
               accent: 'warn',
               detail: {
                 badge: 'Computer Vision Intern',
@@ -125,6 +131,7 @@ export const portfolioTree: TreeNode = {
               label: 'MusiQ',
               kicker: 'Oct 2025 – Present · Startup',
               summary: 'Real-time AI guitar tutor · 10ms latency',
+              hover: 'Teach musical instruments by watching fingers & hearing sound.',
               accent: 'warn',
               detail: {
                 badge: 'Co-Founder & ML Engineer',
@@ -149,6 +156,7 @@ export const portfolioTree: TreeNode = {
               label: 'Lab Log',
               kicker: 'regular updates',
               summary: 'What I am reading, building & trying.',
+              hover: 'Log ongoing builds, experiments & reading notes.',
               accent: 'secondary',
               detail: {
                 badge: 'Living Notebook',
@@ -182,6 +190,7 @@ export const portfolioTree: TreeNode = {
               label: 'AI Venture Studio',
               kicker: 'Dec 2025 · Self Project',
               summary: '8-agent RAG DAG · 51-field JSON',
+              hover: 'Run an 8-agent RAG pipeline reliably with caching & strict schemas.',
               accent: 'secondary',
               detail: {
                 badge: 'Multi-Agent Systems',
@@ -205,6 +214,7 @@ export const portfolioTree: TreeNode = {
               label: 'Sentiment Platform',
               kicker: 'Jun 2026 · Self Project',
               summary: 'Sarcasm-aware NLP · 50% faster',
+              hover: 'Filter retail irony for real-time equity sentiment signals.',
               accent: 'primary',
               detail: {
                 badge: 'Real-Time NLP',
@@ -227,6 +237,7 @@ export const portfolioTree: TreeNode = {
               label: 'AI Interview System',
               kicker: 'Nov 2025 · Course Project',
               summary: '5-stage WhisperX + DeepFace pipeline',
+              hover: 'Assess recorded interviews using speech transcripts & facial emotion.',
               accent: 'warn',
               detail: {
                 badge: 'Multimodal Pipeline',
@@ -265,45 +276,51 @@ export const portfolioTree: TreeNode = {
             badge: 'Live Neural Graph',
             title: 'Curiosity → Craft MLP',
             subtitle: 'Active right below in this view',
-            metric: '16 nodes',
-            metricLabel: '26 weighted edges',
-            body: 'Hover or click any neuron in the 4→4→8 diagram below to watch signal pulses travel from core drives through mental models into every hobby.',
-            tags: ['Card Magic', 'Cubing', 'Chess', 'Matiks', 'YouTube'],
+            metric: '15 nodes',
+            metricLabel: '24 weighted edges',
+            body: 'Hover or click any neuron in the 4→4→7 diagram below to watch signal pulses travel from core drives through mental models into every hobby.',
+            tags: ['Card Magic', 'Cubing', 'Chess', 'Matiks', 'Astrodreamers', 'spareo'],
           },
         },
         {
           id: 'perform',
           label: 'Create & Perform',
           kicker: 'story & craft',
-          summary: 'Card magic, YouTube & Instagram reels.',
+          summary: 'Card magic, Astrodreamers & spareo.',
           accent: 'warn',
           children: [
             {
               id: 'magic-node',
               label: 'Card Magic',
               kicker: 'sleight of hand',
-              summary: 'Timing, practice & human attention.',
+              summary: 'Dynamo Magician inspired · Covid hobby.',
+              hover: 'Classic sleights & misdirection learned off YouTube during Covid.',
               accent: 'warn',
               detail: {
                 badge: 'Hobby · Performance',
-                title: 'Card Magic & Misdirection',
-                subtitle: 'Real-time human attention hacking',
-                body: 'Learnt sleight of hand, pacing, and clean reveals. It is surprisingly similar to ML demo design: guide where someone looks, strip out friction, and practice until the mechanics disappear.',
-                tags: ['Timing', 'Deliberate Practice', 'Showmanship'],
+                title: 'Card Magic',
+                subtitle: 'Started during Covid',
+                body: 'During Covid I had a lot of free time. Inspired by Dynamo Magician, I started watching tricks on YouTube. Haven’t learned new magic recently—still using my old tricks, and they still work.',
+                tags: ['Dynamo Magician', 'YouTube', 'Old Tricks'],
               },
             },
             {
               id: 'content-node',
               label: 'YouTube & Instagram',
-              kicker: 'content creation',
-              summary: 'Scripting, pacing & visual hooks.',
+              kicker: 'Astrodreamers · spareo',
+              summary: 'Space videos & random creative drops.',
+              hover: 'Space videos on Astrodreamers and regular drops on spareo.',
               accent: 'primary',
               detail: {
                 badge: 'Hobby · Creator',
-                title: 'YouTube Channel & Instagram Creation',
-                subtitle: 'Short-form & long-form storytelling',
-                body: 'Started creating both YouTube videos and Instagram content to get better at scripting, editing, hooks, and translating technical ideas into engaging visuals.',
-                tags: ['Storytelling', 'Editing', 'Hooks'],
+                title: 'Astrodreamers & spareo',
+                subtitle: 'YouTube + Instagram',
+                body: 'Started Astrodreamers during Covid out of curiosity for space (pretty funny to rewatch now). Later started spareo on Instagram to ride the content creation wave and post random stuff regularly.',
+                tags: ['Astrodreamers', 'spareo', 'Content Creation'],
+                linkUrl: 'https://www.youtube.com/@astrodreamers6291',
+                linkLabel: 'YouTube @astrodreamers6291 ↗',
+                secondaryLinkUrl: 'https://www.instagram.com/spareo100/',
+                secondaryLinkLabel: 'Instagram @spareo100 ↗',
               },
             },
           ],
@@ -312,49 +329,52 @@ export const portfolioTree: TreeNode = {
           id: 'sharpen',
           label: 'Sharpen & Compete',
           kicker: 'patterns & speed',
-          summary: 'Cubing, chess, Matiks, puzzles & books.',
+          summary: 'Cubing, chess, Matiks & books.',
           accent: 'primary',
           children: [
             {
               id: 'cubing-node',
-              label: 'Cubing & Puzzles',
-              kicker: 'algorithms & logic',
-              summary: 'Look-ahead & constraint snapping.',
+              label: 'Cubing',
+              kicker: 'under 30 seconds',
+              summary: 'Since Class 8 · formula memory.',
+              hover: 'Solving the Rubik’s cube under 30 seconds via formula memory.',
               accent: 'secondary',
               detail: {
-                badge: 'Hobby · Logic',
-                title: 'Speedcubing & Puzzle Solving',
-                subtitle: 'Chunking algorithms into muscle memory',
-                body: 'Cubing builds calm look-ahead under a timer; logic puzzles train the instinct to spot the one constraint that collapses a messy search space.',
-                tags: ['Speedcubing', 'Look-ahead', 'Logic Puzzles'],
+                badge: 'Hobby · Speedcubing',
+                title: 'Cubing (< 30s)',
+                subtitle: 'Started in Class 8',
+                body: 'Constant exploration put me under 30 seconds for solving the whole cube. Trivia: it is less about solving anything on the fly and more about how many formulas you remember.',
+                tags: ['Sub-30s', 'Class 8', 'Algorithms'],
               },
             },
             {
               id: 'chess-matiks',
               label: 'Chess & Matiks',
-              kicker: 'daily reps',
-              summary: 'Tactics & rapid mental arithmetic.',
+              kicker: '200+ day streak',
+              summary: 'On-off chess & daily mental math.',
+              hover: 'On-and-off chess plus a 200+ day mental math streak on Matiks.',
               accent: 'primary',
               detail: {
-                badge: 'Hobby · Competition',
-                title: 'Chess & Matiks Speed Maths',
-                subtitle: 'Tight feedback loops every day',
-                body: 'Actively improving in chess (tactics, calculation, endgames) alongside regular speed-math sprints on Matiks to keep estimation and mental arithmetic razor sharp.',
-                tags: ['Chess', 'Matiks', 'Speed Maths'],
+                badge: 'Hobby · Daily Practice',
+                title: 'Chess & Matiks',
+                subtitle: '200+ day Matiks streak',
+                body: 'Very on-and-off relationship with chess, though I love playing and plan to improve my rating this year. On Matiks, what started as practice turned into a 200+ day habit—I love seeing how fast math runs inside my brain.',
+                tags: ['Chess', 'Matiks', '200+ Days'],
               },
             },
             {
               id: 'books-node',
               label: 'Reading Books',
-              kicker: 'broad priors',
-              summary: 'Sampling across wide genres.',
+              kicker: 'buying > finishing',
+              summary: 'Atomic Habits, Carnegie & more.',
+              hover: 'Big fan of buying books—finishing them one habit book at a time.',
               accent: 'warn',
               detail: {
-                badge: 'Hobby · Learning',
-                title: 'Reading Across Genres',
-                subtitle: 'Better priors come from wide reading',
-                body: 'Trying to read a diverse mix of books—psychology, startups, science, and stories—so my thinking never overfits to just one narrow domain.',
-                tags: ['Non-Fiction', 'Startups', 'Psychology'],
+                badge: 'Hobby · Books',
+                title: 'Reading (and Buying) Books',
+                subtitle: 'Always trying to finish more',
+                body: 'Huge fan of buying books—actually reading them is still a work in progress (tried many times). Completed so far: Atomic Habits, How to Win Friends and Influence People, and Rich Dad Poor Dad (audiobook).',
+                tags: ['Atomic Habits', 'Carnegie', 'Rich Dad Poor Dad'],
               },
             },
           ],
@@ -373,6 +393,7 @@ export const portfolioTree: TreeNode = {
           label: 'Education',
           kicker: 'IIT Kharagpur',
           summary: 'Dual Degree (2028) · 8.52 CGPA',
+          hover: 'M.Tech Dual Degree at IIT Kharagpur with AI & CSE minors.',
           accent: 'primary',
           detail: {
             badge: 'Academic Background',
@@ -394,6 +415,7 @@ export const portfolioTree: TreeNode = {
           label: 'Leadership & Awards',
           kicker: 'impact & ranks',
           summary: 'E-Cell, PPGS, RMSOEE #1 & CodeChef Top 5%.',
+          hover: 'Campus leadership scale & national/institute contest finishes.',
           accent: 'warn',
           detail: {
             badge: 'Track Record',
@@ -416,6 +438,7 @@ export const portfolioTree: TreeNode = {
           label: 'Skills & Stack',
           kicker: 'honest inventory',
           summary: 'PyTorch, YOLO, LangGraph, FastAPI, Docker.',
+          hover: 'Core ML, CV, GenAI, backend & languages toolkit.',
           accent: 'secondary',
           detail: {
             badge: 'Technical Toolkit',
