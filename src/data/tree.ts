@@ -31,8 +31,8 @@ export const portfolioTree: TreeNode = {
     {
       id: 'career',
       label: 'Career',
-      kicker: '01 · work & builds',
-      summary: 'Internships, ongoing startup & completed AI systems.',
+      kicker: 'CNN · feature map',
+      summary: 'Internships, MusiQ & shipped AI builds.',
       accent: 'primary',
       children: [
         {
@@ -251,27 +251,24 @@ export const portfolioTree: TreeNode = {
     {
       id: 'hobbies',
       label: 'Hobbies & Mind',
-      kicker: '02 · beyond work',
-      summary: 'Interactive neural map, magic, cubing, chess & more.',
+      kicker: 'MLP · neural net',
+      summary: 'How curiosity wires into magic, chess & more.',
       accent: 'secondary',
       children: [
         {
           id: 'neural-jump',
-          label: 'Interactive Neural Map',
+          label: 'Neural Network View',
           kicker: '4 → 4 → 8 MLP',
-          summary: 'Trace how curiosity connects to every hobby.',
+          summary: 'Trace curiosity straight to every hobby below.',
           accent: 'secondary',
           detail: {
             badge: 'Live Neural Graph',
-            title: 'Your Favorite Part — The Interactive Hobby MLP',
-            subtitle: 'Scrolls straight to the live animated network below',
+            title: 'Curiosity → Craft MLP',
+            subtitle: 'Active right below in this view',
             metric: '16 nodes',
             metricLabel: '26 weighted edges',
-            body: 'Hover or click any neuron in the interactive 4→4→8 diagram below to watch signal pulses travel from core drives (Try Everything, Pattern Hunger) through mental models to every hobby.',
+            body: 'Hover or click any neuron in the 4→4→8 diagram below to watch signal pulses travel from core drives through mental models into every hobby.',
             tags: ['Card Magic', 'Cubing', 'Chess', 'Matiks', 'YouTube'],
-            linkUrl: '#hobbies-map',
-            linkLabel: 'Jump to Neural Map ↓',
-            action: 'scroll-neural',
           },
         },
         {
@@ -367,8 +364,8 @@ export const portfolioTree: TreeNode = {
     {
       id: 'credentials',
       label: 'Credentials',
-      kicker: '03 · resume snapshot',
-      summary: 'Education, leadership, awards & tech stack.',
+      kicker: 'Random Forest · ensemble',
+      summary: 'Education, leadership, awards & stack.',
       accent: 'warn',
       children: [
         {

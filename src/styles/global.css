@@ -41,6 +41,7 @@
 }
 
 [data-theme='dark'] {
+  color-scheme: dark;
   --bg: #0E0E0E;
   --bg-elev: #151515;
   --bg-card: #191919;

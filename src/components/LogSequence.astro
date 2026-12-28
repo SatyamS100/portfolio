@@ -1,0 +1,217 @@
+---
+/**
+ * Lab Log branch RNN / Sequential hidden-state visualization:
+ * Each dated Markdown entry flows into the next like h(t-1) -> h(t) -> h(t+1).
+ */
+import { getCollection } from 'astro:content';
+
+const entries = (await getCollection('log')).sort(
+  (a, b) => a.data.date.getTime() - b.data.date.getTime()
+);
+
+function fmt(d: Date) {
+  return d.toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+}
+
+const latest = entries[entries.length - 1];
+---
+
+<div class="rnn-panel" data-rnn>
+  <div class="rnn-head mono">
+    <span>RNN · sequential field notes h(t−1) → h(t)</span>
+    <a href="/log" class="rnn-archive-link">full archive ({entries.length}) →</a>
+  </div>
+
+  <div class="rnn-chain" role="group" aria-label="Chronological log states">
+    {entries.map((entry, idx) => (
+      <div class="rnn-step">
+        <button
+          type="button"
+          class:list={['rnn-node', { 'is-active': idx === entries.length - 1 }]}
+          data-rnn-node={entry.id}
+          data-rnn-title={entry.data.title}
+          data-rnn-status={entry.data.status}
+          data-rnn-date={fmt(entry.data.date)}
+          data-rnn-tag={entry.data.tag || 'note'}
+          data-rnn-summary={entry.data.summary}
+          data-rnn-href={`/log#${entry.id}`}
+        >
+          <span class="rnn-h mono">h({idx}) · {entry.data.status}</span>
+          <strong class="serif">{entry.data.title}</strong>
+          <span class="rnn-date mono">{fmt(entry.data.date)}</span>
+        </button>
+        {idx < entries.length - 1 && (
+          <span class="rnn-arrow mono" aria-hidden="true">→</span>
+        )}
+      </div>
+    ))}
+  </div>
+
+  {latest && (
+    <div class="rnn-detail">
+      <div>
+        <div class="rnn-meta mono">
+          <span class="tag tag--accent" data-rnn-d-status>{latest.data.status}</span>
+          <span data-rnn-d-tag>{latest.data.tag || 'note'}</span>
+          <span data-rnn-d-date>{fmt(latest.data.date)}</span>
+        </div>
+        <h3 class="serif" data-rnn-d-title>{latest.data.title}</h3>
+        <p data-rnn-d-summary>{latest.data.summary}</p>
+      </div>
+      <a href={`/log#${latest.id}`} class="btn btn--primary" data-rnn-d-link>
+        Read full note →
+      </a>
+    </div>
+  )}
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-rnn]');
+    if (!root) return;
+    const nodes = [...root.querySelectorAll('[data-rnn-node]')];
+    const st = root.querySelector('[data-rnn-d-status]');
+    const tg = root.querySelector('[data-rnn-d-tag]');
+    const dt = root.querySelector('[data-rnn-d-date]');
+    const ti = root.querySelector('[data-rnn-d-title]');
+    const su = root.querySelector('[data-rnn-d-summary]');
+    const lk = root.querySelector('[data-rnn-d-link]');
+
+    nodes.forEach((n) => {
+      n.addEventListener('click', () => {
+        nodes.forEach((x) => x.classList.remove('is-active'));
+        n.classList.add('is-active');
+        if (st) st.textContent = n.getAttribute('data-rnn-status') || '';
+        if (tg) tg.textContent = n.getAttribute('data-rnn-tag') || '';
+        if (dt) dt.textContent = n.getAttribute('data-rnn-date') || '';
+        if (ti) ti.textContent = n.getAttribute('data-rnn-title') || '';
+        if (su) su.textContent = n.getAttribute('data-rnn-summary') || '';
+        if (lk) lk.setAttribute('href', n.getAttribute('data-rnn-href') || '/log');
+      });
+    });
+  })();
+</script>
+
+<style>
+  .rnn-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .rnn-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+  }
+
+  .rnn-archive-link {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .rnn-chain {
+    display: flex;
+    align-items: stretch;
+    gap: 0.65rem;
+    overflow-x: auto;
+    padding: 1.15rem;
+  }
+
+  .rnn-step {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex: 1 0 215px;
+  }
+
+  .rnn-node {
+    width: 100%;
+    height: 100%;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.85rem 0.9rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    cursor: pointer;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+
+  .rnn-node:hover {
+    border-color: var(--ink);
+  }
+
+  .rnn-node.is-active {
+    border-color: var(--accent-fill);
+    background: var(--accent-soft);
+  }
+
+  .rnn-h {
+    font-size: 0.64rem;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .rnn-node strong {
+    font-size: 0.98rem;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .rnn-date {
+    margin-top: auto;
+    font-size: 0.64rem;
+    color: var(--ink-faint);
+  }
+
+  .rnn-arrow {
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .rnn-detail {
+    border-top: 1px solid var(--rule);
+    padding: 1rem 1.15rem;
+    background: var(--bg);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .rnn-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.68rem;
+    color: var(--ink-faint);
+    margin-bottom: 0.35rem;
+  }
+
+  .rnn-detail h3 {
+    margin: 0;
+    font-size: 1.22rem;
+    color: var(--ink);
+  }
+
+  .rnn-detail p {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    max-width: 62ch;
+  }
+</style>

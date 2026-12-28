@@ -1,0 +1,395 @@
+---
+/**
+ * Career branch CNN visualization:
+ * Skill filters convolve into feature activations and rank matched roles/projects.
+ */
+const filters = [
+  { id: 'all', label: 'All Filters', kernel: '[1 1 1]', note: 'Full skill activation across every role & project.' },
+  { id: 'cv', label: 'Computer Vision', kernel: '[YOLO OBB]', note: 'Object detection, rotated boxes, MediaPipe & Grad-CAM.' },
+  { id: 'ml', label: 'Classical ML', kernel: '[LGBM SHAP]', note: 'Calibrated tabular risk, SMOTE-ENN & statistical attribution.' },
+  { id: 'agent', label: 'Agents / NLP', kernel: '[RAG DAG]', note: 'Multi-agent fan-out, semantic caching, sarcasm NLP.' },
+  { id: 'sys', label: 'Low-Latency', kernel: '[10ms API]', note: 'FastAPI streaming, ThreadPoolExecutor, Flask, Docker.' },
+];
+
+const outputs = [
+  {
+    id: 'musiq',
+    title: 'MusiQ',
+    role: 'Co-Founder & ML',
+    metric: '10ms · 0.99 mAP',
+    href: '/projects/musiq-ai-guitar-tutor',
+    scores: { all: 0.98, cv: 0.99, ml: 0.45, agent: 0.25, sys: 0.99 },
+    tags: ['YOLOv11 OBB', 'MediaPipe', 'FastAPI'],
+  },
+  {
+    id: 'perfios',
+    title: 'Perfios',
+    role: 'Data Science Intern',
+    metric: '0.997 ROC-AUC',
+    href: '/projects/perfios-credit-risk',
+    scores: { all: 0.96, cv: 0.2, ml: 0.99, agent: 0.62, sys: 0.55 },
+    tags: ['LightGBM', 'SHAP', 'NLP'],
+  },
+  {
+    id: 'yoshi',
+    title: 'Yoshi Studio',
+    role: 'ML Intern',
+    metric: '0.89 R² score',
+    href: '/projects/yoshi-content-engagement',
+    scores: { all: 0.9, cv: 0.92, ml: 0.82, agent: 0.48, sys: 0.52 },
+    tags: ['EfficientNetV2', 'Grad-CAM', 'WhisperX'],
+  },
+  {
+    id: 'jhumpa',
+    title: 'Jhumpa Cosmetics',
+    role: 'CV Intern',
+    metric: '91.89% acc.',
+    href: '/projects/jhumpa-skin-diagnostics',
+    scores: { all: 0.87, cv: 0.95, ml: 0.4, agent: 0.2, sys: 0.78 },
+    tags: ['EfficientNetV2', 'YOLOv7', 'Flask'],
+  },
+  {
+    id: 'venture',
+    title: 'AI Venture Studio',
+    role: 'Self Project',
+    metric: '51-field JSON',
+    href: '/projects/ai-venture-studio',
+    scores: { all: 0.89, cv: 0.15, ml: 0.35, agent: 0.98, sys: 0.88 },
+    tags: ['LangGraph', 'ChromaDB', 'Caching'],
+  },
+  {
+    id: 'sentiment',
+    title: 'Sentiment Platform',
+    role: 'Self Project',
+    metric: '50% faster',
+    href: '/projects/multi-agent-sentiment',
+    scores: { all: 0.86, cv: 0.15, ml: 0.65, agent: 0.94, sys: 0.9 },
+    tags: ['Transformers', 'ThreadPool', 'NLP'],
+  },
+  {
+    id: 'interview',
+    title: 'AI Interview System',
+    role: 'Course Project',
+    metric: '5-stage Docker',
+    href: '/projects/ai-interview-assessment',
+    scores: { all: 0.84, cv: 0.76, ml: 0.35, agent: 0.86, sys: 0.82 },
+    tags: ['WhisperX', 'DeepFace', 'Docker'],
+  },
+];
+---
+
+<div class="cnn-panel" data-cnn>
+  <div class="cnn-head mono">
+    <span>CNN · skill convolution → matched experience</span>
+    <span data-cnn-active-kernel>kernel: [1 1 1]</span>
+  </div>
+
+  <div class="cnn-body">
+    <!-- Layer 1: Filter kernels -->
+    <div class="cnn-col">
+      <div class="cnn-layer-label mono">conv filters</div>
+      <div class="cnn-filters" role="group" aria-label="Skill filters">
+        {filters.map((f, idx) => (
+          <button
+            type="button"
+            class:list={['cnn-filter mono', { 'is-active': idx === 0 }]}
+            data-cnn-filter={f.id}
+            data-cnn-kernel={f.kernel}
+            data-cnn-note={f.note}
+          >
+            <span class="cnn-f-name">{f.label}</span>
+            <span class="cnn-f-k">{f.kernel}</span>
+          </button>
+        ))}
+      </div>
+      <p class="cnn-note" data-cnn-note-el>{filters[0].note}</p>
+    </div>
+
+    <!-- Visual kernel bridge -->
+    <div class="cnn-bridge" aria-hidden="true">
+      <div class="cnn-grid-mini">
+        <span></span><span></span><span></span>
+        <span></span><span class="is-hot"></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <span class="mono cnn-op">⊗ pool</span>
+    </div>
+
+    <!-- Layer 2: Pooled output activations -->
+    <div class="cnn-col cnn-col--out">
+      <div class="cnn-layer-label mono">feature map activations</div>
+      <div class="cnn-outputs">
+        {outputs.map((o) => (
+          <a
+            href={o.href}
+            class="cnn-out"
+            data-cnn-out
+            data-scores={JSON.stringify(o.scores)}
+          >
+            <div class="cnn-out-top">
+              <strong class="serif">{o.title}</strong>
+              <span class="mono cnn-score" data-cnn-score>{o.scores.all.toFixed(2)}</span>
+            </div>
+            <div class="cnn-out-meta mono">
+              <span>{o.role}</span>
+              <span>{o.metric}</span>
+            </div>
+            <div class="cnn-bar-track">
+              <div class="cnn-bar-fill" data-cnn-bar style={`width: ${Math.round(o.scores.all * 100)}%`}></div>
+            </div>
+            <div class="cnn-out-tags mono">
+              {o.tags.map((t) => <span>{t}</span>)}
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('[data-cnn]');
+    if (!root) return;
+    const btns = [...root.querySelectorAll('[data-cnn-filter]')];
+    const outs = [...root.querySelectorAll('[data-cnn-out]')];
+    const kernelEl = root.querySelector('[data-cnn-active-kernel]');
+    const noteEl = root.querySelector('[data-cnn-note-el]');
+
+    function applyFilter(id, kernel, note) {
+      btns.forEach((b) => b.classList.toggle('is-active', b.getAttribute('data-cnn-filter') === id));
+      if (kernelEl) kernelEl.textContent = `kernel: ${kernel}`;
+      if (noteEl) noteEl.textContent = note;
+
+      outs.forEach((card) => {
+        const scores = JSON.parse(card.getAttribute('data-scores') || '{}');
+        const val = Number(scores[id] ?? 0.5);
+        const pct = Math.round(val * 100);
+        const bar = card.querySelector('[data-cnn-bar]');
+        const score = card.querySelector('[data-cnn-score]');
+        if (bar) bar.style.width = `${pct}%`;
+        if (score) score.textContent = val.toFixed(2);
+        card.classList.toggle('is-strong', val >= 0.8);
+        card.classList.toggle('is-dim', val < 0.45);
+      });
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        applyFilter(
+          btn.getAttribute('data-cnn-filter') || 'all',
+          btn.getAttribute('data-cnn-kernel') || '',
+          btn.getAttribute('data-cnn-note') || ''
+        );
+      });
+    });
+  })();
+</script>
+
+<style>
+  .cnn-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .cnn-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.6rem 1rem;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.7rem;
+    color: var(--ink-faint);
+  }
+
+  .cnn-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.15rem;
+  }
+
+  @media (min-width: 900px) {
+    .cnn-body {
+      grid-template-columns: 225px 68px minmax(0, 1fr);
+      align-items: center;
+    }
+  }
+
+  .cnn-layer-label {
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-bottom: 0.6rem;
+  }
+
+  .cnn-filters {
+    display: grid;
+    gap: 0.42rem;
+  }
+
+  .cnn-filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    text-align: left;
+    padding: 0.52rem 0.68rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    color: var(--ink-muted);
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+
+  .cnn-filter:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .cnn-filter.is-active {
+    border-color: var(--accent-fill);
+    background: var(--accent-fill);
+    color: var(--accent-ink);
+    font-weight: 600;
+  }
+
+  .cnn-f-k {
+    font-size: 0.62rem;
+    opacity: 0.78;
+  }
+
+  .cnn-note {
+    margin: 0.75rem 0 0;
+    font-size: 0.8rem;
+    line-height: 1.48;
+    color: var(--ink-muted);
+  }
+
+  .cnn-bridge {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  @media (min-width: 900px) {
+    .cnn-bridge {
+      display: flex;
+    }
+  }
+
+  .cnn-grid-mini {
+    display: grid;
+    grid-template-columns: repeat(3, 14px);
+    gap: 3px;
+  }
+
+  .cnn-grid-mini span {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--rule-strong);
+    background: var(--bg);
+    border-radius: 2px;
+  }
+
+  .cnn-grid-mini .is-hot {
+    background: var(--accent-fill);
+    border-color: var(--accent-fill);
+    animation: dot-pulse 1.9s ease-in-out infinite;
+  }
+
+  .cnn-op {
+    font-size: 0.66rem;
+    color: var(--accent);
+  }
+
+  .cnn-outputs {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+    gap: 0.7rem;
+  }
+
+  .cnn-out {
+    text-decoration: none;
+    color: inherit;
+    padding: 0.72rem 0.82rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    display: grid;
+    gap: 0.3rem;
+    transition: border-color 0.2s var(--ease), opacity 0.25s var(--ease), transform 0.16s var(--ease);
+  }
+
+  .cnn-out:hover {
+    border-color: var(--accent-fill);
+    transform: translateY(-2px);
+  }
+
+  .cnn-out.is-strong {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .cnn-out.is-dim {
+    opacity: 0.35;
+  }
+
+  .cnn-out-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .cnn-out-top strong {
+    font-size: 0.96rem;
+    color: var(--ink);
+  }
+
+  .cnn-score {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  .cnn-out-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.4rem;
+    font-size: 0.66rem;
+    color: var(--ink-faint);
+  }
+
+  .cnn-bar-track {
+    height: 4px;
+    width: 100%;
+    background: var(--rule);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .cnn-bar-fill {
+    height: 100%;
+    background: var(--accent-fill);
+    border-radius: 999px;
+    transition: width 0.35s var(--ease);
+  }
+
+  .cnn-out-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.5rem;
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+  }
+</style>

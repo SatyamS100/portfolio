@@ -2,13 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GreetingCharacter from '../components/GreetingCharacter.astro';
 import UnfurlExplorer from '../components/UnfurlExplorer.astro';
-import NeuralGraph from '../components/NeuralGraph.astro';
 import AgenticSlot from '../components/AgenticSlot.astro';
 import { profile } from '../data/profile';
 ---
 
 <BaseLayout activeNav="home">
-  <!-- ACT 01 — DYNAMIC GREETING HERO -->
+  <!-- HERO -->
   <section id="intro" class="hero">
     <div class="container">
       <div class="hero-grid">
@@ -51,7 +50,6 @@ import { profile } from '../data/profile';
             <span class="loc">{profile.location}</span>
           </div>
 
-          <!-- Compact metrics row -->
           <dl class="hero-metrics" aria-label="Headline metrics">
             {profile.quickMetrics.map((m) => (
               <div class="hm-item">
@@ -68,58 +66,23 @@ import { profile } from '../data/profile';
       </div>
     </div>
 
-    <!-- Flowing line bridging hero directly into the unfurling explorer -->
-    <a href="#explore" class="scroll-conduit" aria-label="Follow the line down to explore">
-      <svg viewBox="0 0 60 76" class="conduit-svg" aria-hidden="true">
-        <line x1="30" y1="0" x2="30" y2="70" class="conduit-base" />
-        <line x1="30" y1="0" x2="30" y2="70" class="conduit-flow" />
-        <circle cx="30" cy="68" r="5" class="conduit-dot" />
+    <a href="#explore" class="scroll-conduit" aria-label="Scroll to explore">
+      <svg viewBox="0 0 24 64" class="conduit-svg" aria-hidden="true">
+        <line x1="12" y1="0" x2="12" y2="56" class="conduit-base" />
+        <line x1="12" y1="0" x2="12" y2="56" class="conduit-flow" />
+        <circle cx="12" cy="56" r="4" class="conduit-dot" />
       </svg>
     </a>
   </section>
 
-  <!-- ACT 02 — DYNAMIC UNFURLING EXPLORER (All Career, Work, Credentials & Lab Log live here) -->
+  <!-- UNIFIED EXPLORE (Nodes + CNN Career + MLP Hobbies + Random Forest Credentials + RNN Lab Log) -->
   <section id="explore" class="section explore-section">
     <div class="container">
-      <div class="section-header section-header--split reveal">
-        <div>
-          <span class="eyebrow">
-            <span class="eyebrow-index">§ 02</span> Interactive Map · Click to Unfurl
-          </span>
-          <h2 class="section-title">Follow a line, watch it <em>unfurl.</em></h2>
-        </div>
-        <p class="section-lede">
-          Everything lives in one moving map—<strong>Career</strong> (internships, ongoing &amp; completed work),
-          <strong>Hobbies &amp; Mind</strong>, <strong>Credentials</strong>, and <strong>Lab Log</strong>.
-          Click any node to travel deeper past the edge of the screen.
-        </p>
+      <div class="explore-heading">
+        <h2 class="section-title">Follow a line, watch it <em>unfurl.</em></h2>
       </div>
 
-      <div class="reveal">
-        <UnfurlExplorer />
-      </div>
-    </div>
-  </section>
-
-  <!-- ACT 03 — INTERACTIVE HOBBIES NEURAL NETWORK -->
-  <section id="hobbies-map" class="section">
-    <div class="container">
-      <div class="section-header section-header--split reveal">
-        <div>
-          <span class="eyebrow">
-            <span class="eyebrow-index">§ 03</span> Deep Learning · Hobbies &amp; Curiosity
-          </span>
-          <h2 class="section-title">How curiosity maps to <em>craft.</em></h2>
-        </div>
-        <p class="section-lede">
-          Hover or click any neuron in this 4→4→8 network to trace how my instincts branch into
-          card magic, speedcubing, YouTube, Instagram, reading, chess, Matiks speed maths, and puzzles.
-        </p>
-      </div>
-
-      <div class="reveal">
-        <NeuralGraph />
-      </div>
+      <UnfurlExplorer />
     </div>
   </section>
 
@@ -127,7 +90,6 @@ import { profile } from '../data/profile';
 </BaseLayout>
 
 <style>
-  /* Hero */
   .hero {
     position: relative;
     padding-block: clamp(2.25rem, 5vw, 3.75rem) 0;
@@ -242,7 +204,6 @@ import { profile } from '../data/profile';
     color: var(--ink-faint);
   }
 
-  /* Animated vertical bridge line */
   .scroll-conduit {
     display: flex;
     justify-content: center;
@@ -251,20 +212,20 @@ import { profile } from '../data/profile';
   }
 
   .conduit-svg {
-    width: 60px;
-    height: 76px;
+    width: 24px;
+    height: 64px;
     overflow: visible;
   }
 
   .conduit-base {
     stroke: var(--rule-strong);
-    stroke-width: 2;
+    stroke-width: 1.8;
   }
 
   .conduit-flow {
     stroke: var(--accent-fill);
-    stroke-width: 2.5;
-    stroke-dasharray: 10 18;
+    stroke-width: 2.2;
+    stroke-dasharray: 8 14;
     animation: flow-line 1.2s linear infinite;
   }
 
@@ -274,7 +235,11 @@ import { profile } from '../data/profile';
   }
 
   .explore-section {
-    padding-top: clamp(2rem, 4vw, 3rem);
+    padding-top: clamp(1.25rem, 3vw, 2rem);
     border-top: 0;
+  }
+
+  .explore-heading {
+    margin-bottom: 1.35rem;
   }
 </style>
